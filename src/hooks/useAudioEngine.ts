@@ -3,6 +3,10 @@ import * as Tone from 'tone';
 import { xToFrequency, yToFilterFrequency } from '../lib/audio';
 
 const MAX_VOICES = 8;
+// Hard cap on simultaneously-alive Web Audio nodes. At high tick rates
+// (20 ticks/s × 8 voices = 160/s created) without this, hundreds of
+// FMSynth+Filter pairs accumulate and cause progressive slowdown.
+const MAX_CONCURRENT = 16;
 
 function sample<T>(arr: T[], n: number): T[] {
   if (n >= arr.length) return arr;
@@ -18,6 +22,7 @@ export function useAudioEngine(gridCols: number, gridRows: number) {
   const initialized = useRef(false);
   const limiterRef = useRef<Tone.Limiter | null>(null);
   const masterVolRef = useRef<Tone.Volume | null>(null);
+  const activeVoices = useRef(0);
   // Store pending values so they apply correctly if set before initialize()
   const pendingVolumeDb = useRef<number>(0);
   const pendingMuted = useRef<boolean>(false);
@@ -58,13 +63,16 @@ export function useAudioEngine(gridCols: number, gridRows: number) {
       const deathBudget = Math.min(deaths.length, MAX_VOICES - birthBudget);
 
       sample(births, birthBudget).forEach(([x, y]) => {
+        if (activeVoices.current >= MAX_CONCURRENT) return;
+        activeVoices.current++;
+
         const freq = xToFrequency(x, gridCols);
         const filterFreq = yToFilterFrequency(y, gridRows);
 
         const filter = new Tone.Filter(filterFreq, 'lowpass').connect(limiter);
         const synth = new Tone.FMSynth({
-          modulationIndex: 6,   // was 10 — too harsh/metallic at high freqs
-          harmonicity: 3,       // was 4 — slightly simpler spectrum, less grating
+          modulationIndex: 6,
+          harmonicity: 3,
           volume: -15,
           envelope: { attack: 0.01, decay: 0.15, sustain: 0, release: 0.2 },
           modulation: { type: 'sine' },
@@ -72,41 +80,46 @@ export function useAudioEngine(gridCols: number, gridRows: number) {
         }).connect(filter);
 
         const now = Tone.now();
-        // Ascending pitch sweep — birth rising a fifth (×1.5) rather than an octave
         synth.frequency.setValueAtTime(freq, now);
         synth.frequency.linearRampToValueAtTime(freq * 1.5, now + 0.18);
         synth.triggerAttackRelease(freq, 0.25, now);
 
+        // Birth note finishes by ~450ms; 700ms gives a safe margin.
         setTimeout(() => {
           synth.dispose();
           filter.dispose();
-        }, 2000);
+          activeVoices.current--;
+        }, 700);
       });
 
       sample(deaths, deathBudget).forEach(([x, y]) => {
+        if (activeVoices.current >= MAX_CONCURRENT) return;
+        activeVoices.current++;
+
         const freq = xToFrequency(x, gridCols) * 1.3;
-        const filterFreq = yToFilterFrequency(y, gridRows) * 0.5; // was ×0.25 — made most voices inaudible
+        const filterFreq = yToFilterFrequency(y, gridRows) * 0.5;
 
         const filter = new Tone.Filter(filterFreq, 'lowpass').connect(limiter);
         const synth = new Tone.FMSynth({
           modulationIndex: 2,
-          harmonicity: 1.5,  // was 1 (near-pure sine) — adds a little more timbre
-          volume: -16,       // was -17, compensating for the darker filter
+          harmonicity: 1.5,
+          volume: -16,
           envelope: { attack: 0.04, decay: 0.35, sustain: 0, release: 0.5 },
           modulation: { type: 'triangle' },
           modulationEnvelope: { attack: 0.01, decay: 0.4, sustain: 0, release: 0.5 },
         }).connect(filter);
 
         const now = Tone.now();
-        // Descending pitch sweep — death falling one octave
         synth.frequency.setValueAtTime(freq, now);
-        synth.frequency.linearRampToValueAtTime(freq * 0.5, now + 0.4); // was ×0.4, octave drop is cleaner
+        synth.frequency.linearRampToValueAtTime(freq * 0.5, now + 0.4);
         synth.triggerAttackRelease(freq, 0.5, now);
 
+        // Death note finishes by ~1000ms; 1200ms gives a safe margin.
         setTimeout(() => {
           synth.dispose();
           filter.dispose();
-        }, 2000);
+          activeVoices.current--;
+        }, 1200);
       });
     },
     [gridCols, gridRows]

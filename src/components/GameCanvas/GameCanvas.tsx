@@ -40,25 +40,33 @@ export function GameCanvas({ grid, onCellToggle }: Props) {
     const cols = grid[0]?.length ?? 0;
     if (rows === 0 || cols === 0) return;
 
-    const cellW = canvas.width / cols;
-    const cellH = canvas.height / rows;
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Pre-compute pixel boundaries once per draw to avoid repeated division
+    // in the inner loop and ensure adjacent cells share exact edges.
+    const xs = new Float64Array(cols + 1);
+    const ys = new Float64Array(rows + 1);
+    for (let c = 0; c <= cols; c++) xs[c] = (c / cols) * w;
+    for (let r = 0; r <= rows; r++) ys[r] = (r / rows) * h;
 
     ctx.fillStyle = BG_COLOR;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = CELL_COLOR;
+    // Batch all alive cells into a single path → one GPU fill call instead of
+    // one fillRect per cell. Significant speedup at large grid sizes.
+    ctx.beginPath();
     for (let r = 0; r < rows; r++) {
+      const y = ys[r] + 0.5;
+      const ch = ys[r + 1] - ys[r] - 1;
       for (let c = 0; c < cols; c++) {
         if (grid[r][c]) {
-          ctx.fillRect(
-            c * cellW + 0.5,
-            r * cellH + 0.5,
-            cellW - 1,
-            cellH - 1
-          );
+          ctx.rect(xs[c] + 0.5, y, xs[c + 1] - xs[c] - 1, ch);
         }
       }
     }
+    ctx.fillStyle = CELL_COLOR;
+    ctx.fill();
   }, [grid]);
 
   const getCellFromEvent = useCallback(
