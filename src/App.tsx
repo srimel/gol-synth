@@ -23,7 +23,7 @@ export default function App() {
   const { cols, rows } = useGridDimensions(CELL_SIZE);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
-  const [showGrid, setShowGrid] = useState(false);
+  const [showGrid, setShowGrid] = useState(true);
 
   const { grid, tick, seed, clear, toggleCell } = useGameOfLife(cols, rows);
   const { initialize, playEvents, setVolume: setEngineVolume, setMuted: setEngineMuted } = useAudioEngine(cols, rows);
