@@ -12,11 +12,15 @@ interface Props {
   speed: number; // ticks per second
   cols: number;
   rows: number;
+  volume: number; // 0-100
+  muted: boolean;
   onToggleRunning: () => void;
   onSeed: () => void;
   onClear: () => void;
   onSpeedChange: (speed: number) => void;
   onGridSizeChange: (cols: number, rows: number) => void;
+  onVolumeChange: (volume: number) => void;
+  onMuteToggle: () => void;
 }
 
 export function Controls({
@@ -24,11 +28,15 @@ export function Controls({
   speed,
   cols,
   rows,
+  volume,
+  muted,
   onToggleRunning,
   onSeed,
   onClear,
   onSpeedChange,
   onGridSizeChange,
+  onVolumeChange,
+  onMuteToggle,
 }: Props) {
   const currentSize = GRID_SIZES.find((s) => s.cols === cols && s.rows === rows);
 
@@ -53,6 +61,28 @@ export function Controls({
           title={`${speed} ticks/s`}
         />
         <span className={styles.value}>{speed}/s</span>
+      </label>
+
+      <button
+        className={muted ? styles.mutedButton : undefined}
+        onClick={onMuteToggle}
+        title={muted ? 'Unmute' : 'Mute'}
+      >
+        {muted ? '🔇' : '🔊'}
+      </button>
+
+      <label className={styles.label}>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={volume}
+          disabled={muted}
+          onChange={(e) => onVolumeChange(Number(e.target.value))}
+          title={`Volume ${volume}%`}
+        />
+        <span className={styles.value}>{volume}%</span>
       </label>
 
       <label className={styles.label}>

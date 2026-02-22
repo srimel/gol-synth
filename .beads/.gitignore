@@ -1,3 +1,9 @@
+# Dolt backend files (local only)
+dolt/
+dolt-access.lock
+ephemeral.sqlite3
+bd.sock.startlock
+
 # SQLite databases
 *.db
 *.db?*
