@@ -6,10 +6,12 @@ export function useAnimationLoop(
   running: boolean
 ) {
   const callbackRef = useRef(callback);
-  callbackRef.current = callback;
-
   const lastTickRef = useRef<number>(0);
   const rafRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   useEffect(() => {
     if (!running) {

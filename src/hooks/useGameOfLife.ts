@@ -5,7 +5,11 @@ import { createGrid, seedGrid, step } from '../lib/gol';
 export function useGameOfLife(cols: number, rows: number) {
   const [grid, setGrid] = useState<Grid>(() => createGrid(cols, rows));
   const gridRef = useRef(grid);
-  gridRef.current = grid;
+
+  // Update ref when grid changes
+  useEffect(() => {
+    gridRef.current = grid;
+  }, [grid]);
 
   // Reset grid when dimensions change
   useEffect(() => {
