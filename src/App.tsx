@@ -25,35 +25,39 @@ export default function App() {
   const [transform, setTransform] = useState<Transform>({ zoom: 1, panX: 0, panY: 0 });
   const transformRef = useRef<Transform>({ zoom: 1, panX: 0, panY: 0 });
 
-  const [cols, setCols] = useState(() => Math.ceil(window.innerWidth / CELL_SIZE));
-  const [rows, setRows] = useState(() => Math.ceil(window.innerHeight / CELL_SIZE));
+  const { grid, tick, seed, clear, toggleCell, prependCells, expandGrid } = useGameOfLife(
+    Math.ceil(window.innerWidth / CELL_SIZE),
+    Math.ceil(window.innerHeight / CELL_SIZE),
+  );
 
+  const applyTransform = useCallback((t: Transform) => {
+    transformRef.current = t;
+    setTransform(t);
+    const { zoom, panX, panY } = t;
+    const neededCols = Math.ceil((window.innerWidth - panX) / (zoom * CELL_SIZE));
+    const neededRows = Math.ceil((window.innerHeight - panY) / (zoom * CELL_SIZE));
+    expandGrid(neededCols, neededRows);
+  }, [expandGrid]);
+
+  // Expand grid to fill viewport on window resize
   useEffect(() => {
     const update = () => {
       const { zoom, panX, panY } = transformRef.current;
-      // Account for pan: the visible right/bottom world edge extends further when
-      // panX/panY are negative (user has scrolled right/down).
       const neededCols = Math.ceil((window.innerWidth - panX) / (zoom * CELL_SIZE));
       const neededRows = Math.ceil((window.innerHeight - panY) / (zoom * CELL_SIZE));
-      setCols((prev) => Math.max(prev, neededCols));
-      setRows((prev) => Math.max(prev, neededRows));
+      expandGrid(neededCols, neededRows);
     };
-    update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
-  }, [transform.zoom, transform.panX, transform.panY]);
+  }, [expandGrid]);
 
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
 
-  const { grid, tick, seed, clear, toggleCell, prependCells } = useGameOfLife(cols, rows);
-  const { initialize, playEvents, setVolume: setEngineVolume, setMuted: setEngineMuted } = useAudioEngine(cols, rows);
-
-  const applyTransform = useCallback((t: Transform) => {
-    transformRef.current = t;
-    setTransform(t);
-  }, []);
+  const gridCols = grid[0]?.length ?? 0;
+  const gridRows = grid.length;
+  const { initialize, playEvents, setVolume: setEngineVolume, setMuted: setEngineMuted } = useAudioEngine(gridCols, gridRows);
 
   const handlePan = useCallback((dx: number, dy: number) => {
     const { zoom, panX: curPanX, panY: curPanY } = transformRef.current;
@@ -67,18 +71,13 @@ export default function App() {
       panX -= growCols * CELL_SIZE * zoom;
       panY -= growRows * CELL_SIZE * zoom;
       prependCells(growCols, growRows);
-      setCols((prev) => prev + growCols);
-      setRows((prev) => prev + growRows);
     }
     applyTransform({ zoom, panX, panY });
   }, [applyTransform, prependCells]);
 
-  // Called by GameCanvas when it prepends cells leftward/upward so App's cols/rows
-  // state stays in sync with the actual grid dimensions.
+  // Called by GameCanvas when it prepends cells leftward/upward.
   const handlePrepend = useCallback((leftCols: number, topRows: number) => {
     prependCells(leftCols, topRows);
-    if (leftCols > 0) setCols((prev) => prev + leftCols);
-    if (topRows > 0) setRows((prev) => prev + topRows);
   }, [prependCells]);
 
   const handleVolumeChange = useCallback((v: number) => {
