@@ -5,12 +5,16 @@ import styles from './GameCanvas.module.css';
 interface Props {
   grid: Grid;
   onCellToggle: (col: number, row: number) => void;
+  births?: [number, number][];
+  deaths?: [number, number][];
 }
 
 const CELL_COLOR = '#00ff88';
 const BG_COLOR = '#0a0a0a';
+const BIRTH_FLASH_COLOR = 'rgba(255, 255, 255, 0.85)';
+const DEATH_FLASH_COLOR = 'rgba(255, 50, 50, 0.7)';
 
-export function GameCanvas({ grid, onCellToggle }: Props) {
+export function GameCanvas({ grid, onCellToggle, births = [], deaths = [] }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
 
@@ -59,7 +63,18 @@ export function GameCanvas({ grid, onCellToggle }: Props) {
         }
       }
     }
-  }, [grid]);
+
+    // Flash overlay — births (white pop) and deaths (red) for this tick
+    ctx.fillStyle = BIRTH_FLASH_COLOR;
+    for (const [c, r] of births) {
+      ctx.fillRect(c * cellW + 0.5, r * cellH + 0.5, cellW - 1, cellH - 1);
+    }
+
+    ctx.fillStyle = DEATH_FLASH_COLOR;
+    for (const [c, r] of deaths) {
+      ctx.fillRect(c * cellW + 0.5, r * cellH + 0.5, cellW - 1, cellH - 1);
+    }
+  }, [grid, births, deaths]);
 
   const getCellFromEvent = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>): { col: number; row: number } | null => {

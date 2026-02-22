@@ -25,6 +25,9 @@ export default function App() {
   const [rows, setRows] = useState(DEFAULT_ROWS);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
+  const [flash, setFlash] = useState<{ births: [number, number][]; deaths: [number, number][] }>(
+    { births: [], deaths: [] }
+  );
 
   const { grid, tick, seed, clear, toggleCell } = useGameOfLife(cols, rows);
   const { initialize, playEvents, setVolume: setEngineVolume, setMuted: setEngineMuted } = useAudioEngine(cols, rows);
@@ -64,6 +67,7 @@ export default function App() {
 
   useAnimationLoop(() => {
     const { births, deaths } = tick();
+    setFlash({ births, deaths });
     if (births.length > 0 || deaths.length > 0) {
       playEvents(births, deaths);
     }
@@ -71,7 +75,7 @@ export default function App() {
 
   return (
     <div className={styles.app}>
-      <GameCanvas grid={grid} onCellToggle={toggleCell} />
+      <GameCanvas grid={grid} onCellToggle={toggleCell} births={flash.births} deaths={flash.deaths} />
       <Controls
         running={running}
         speed={speed}
