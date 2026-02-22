@@ -1,0 +1,76 @@
+.controls {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(8, 8, 8, 0.88);
+  border: 1px solid rgba(0, 255, 136, 0.18);
+  border-radius: 10px;
+  padding: 10px 18px;
+  backdrop-filter: blur(10px);
+  color: #aaa;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  user-select: none;
+  z-index: 100;
+  white-space: nowrap;
+}
+
+.controls button {
+  background: rgba(0, 255, 136, 0.08);
+  border: 1px solid rgba(0, 255, 136, 0.25);
+  color: #00ff88;
+  padding: 5px 13px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.controls button:hover {
+  background: rgba(0, 255, 136, 0.18);
+  border-color: rgba(0, 255, 136, 0.5);
+}
+
+.playButton {
+  font-size: 16px !important;
+  padding: 4px 12px !important;
+  min-width: 38px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.value {
+  color: #00ff88;
+  min-width: 28px;
+  text-align: right;
+}
+
+.controls input[type='range'] {
+  accent-color: #00ff88;
+  width: 90px;
+}
+
+.controls select {
+  background: rgba(0, 255, 136, 0.05);
+  border: 1px solid rgba(0, 255, 136, 0.25);
+  color: #00ff88;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.controls select option {
+  background: #111;
+  color: #00ff88;
+}
