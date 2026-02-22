@@ -14,15 +14,21 @@ bd sync               # Sync with git
 
 ## Branching Strategy
 
-All feature work happens on a `feat/<feature_name>` branch, never directly on `main`.
+**One branch per epic/feature.** Never reuse a branch that has already been merged or was created for a different epic.
 
-- **When starting a new feature**, create a branch before writing any code:
+- **When starting work on a new Beads epic**, create a fresh branch before writing any code:
   ```bash
   git checkout main && git pull
-  git checkout -b feat/<feature_name>
+  git checkout -b <prefix>/<short-name>
   ```
-- The branch name should be short and kebab-case (e.g. `feat/zoom-pan`, `feat/square-cells`).
-- Commits happen on the feature branch throughout the session.
+- Branch prefix by epic type:
+  - `feat/` — new user-facing feature
+  - `fix/` — bug fix
+  - `refactor/` — internal refactor with no behavior change
+  - `chore/` — tooling, deps, config
+- The short name should be kebab-case and match the epic (e.g. `fix/controls-polish`, `refactor/grid-expansion`).
+- **NEVER continue committing to a branch whose PR has already been merged.** Check `gh pr list --state merged` or `git log origin/main..HEAD` if unsure whether the current branch is stale.
+- If the current branch is stale (merged or unrelated to the current epic), create a new branch from main before doing any work.
 
 ## Landing the Plane (Session Completion)
 
