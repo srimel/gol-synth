@@ -25,6 +25,7 @@ export default function App() {
   const [rows, setRows] = useState(DEFAULT_ROWS);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
 
   const { grid, tick, seed, clear, toggleCell } = useGameOfLife(cols, rows);
   const { initialize, playEvents, setVolume: setEngineVolume, setMuted: setEngineMuted } = useAudioEngine(cols, rows);
@@ -40,6 +41,10 @@ export default function App() {
       return !m;
     });
   }, [setEngineMuted]);
+
+  const handleGridToggle = useCallback(() => {
+    setShowGrid((s) => !s);
+  }, []);
 
   const intervalMs = Math.round(1000 / speed);
 
@@ -71,7 +76,7 @@ export default function App() {
 
   return (
     <div className={styles.app}>
-      <GameCanvas grid={grid} onCellToggle={toggleCell} />
+      <GameCanvas grid={grid} onCellToggle={toggleCell} showGrid={showGrid} />
       <Controls
         running={running}
         speed={speed}
@@ -79,6 +84,7 @@ export default function App() {
         rows={rows}
         volume={volume}
         muted={muted}
+        showGrid={showGrid}
         onToggleRunning={handleToggleRunning}
         onSeed={seed}
         onClear={clear}
@@ -86,6 +92,7 @@ export default function App() {
         onGridSizeChange={handleGridSizeChange}
         onVolumeChange={handleVolumeChange}
         onMuteToggle={handleMuteToggle}
+        onGridToggle={handleGridToggle}
       />
     </div>
   );

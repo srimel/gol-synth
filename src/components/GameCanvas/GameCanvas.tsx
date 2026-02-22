@@ -5,12 +5,13 @@ import styles from './GameCanvas.module.css';
 interface Props {
   grid: Grid;
   onCellToggle: (col: number, row: number) => void;
+  showGrid: boolean;
 }
 
 const CELL_COLOR = '#00ff88';
 const BG_COLOR = '#0a0a0a';
 
-export function GameCanvas({ grid, onCellToggle }: Props) {
+export function GameCanvas({ grid, onCellToggle, showGrid }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
 
@@ -67,7 +68,22 @@ export function GameCanvas({ grid, onCellToggle }: Props) {
     }
     ctx.fillStyle = CELL_COLOR;
     ctx.fill();
-  }, [grid]);
+
+    if (showGrid) {
+      ctx.beginPath();
+      for (let c = 1; c < cols; c++) {
+        ctx.moveTo(xs[c], 0);
+        ctx.lineTo(xs[c], h);
+      }
+      for (let r = 1; r < rows; r++) {
+        ctx.moveTo(0, ys[r]);
+        ctx.lineTo(w, ys[r]);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }, [grid, showGrid]);
 
   const getCellFromCoords = useCallback(
     (clientX: number, clientY: number): { col: number; row: number } | null => {

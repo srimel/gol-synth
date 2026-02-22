@@ -14,6 +14,7 @@ interface Props {
   rows: number;
   volume: number; // 0-100
   muted: boolean;
+  showGrid: boolean;
   onToggleRunning: () => void;
   onSeed: () => void;
   onClear: () => void;
@@ -21,6 +22,7 @@ interface Props {
   onGridSizeChange: (cols: number, rows: number) => void;
   onVolumeChange: (volume: number) => void;
   onMuteToggle: () => void;
+  onGridToggle: () => void;
 }
 
 export function Controls({
@@ -30,6 +32,7 @@ export function Controls({
   rows,
   volume,
   muted,
+  showGrid,
   onToggleRunning,
   onSeed,
   onClear,
@@ -37,6 +40,7 @@ export function Controls({
   onGridSizeChange,
   onVolumeChange,
   onMuteToggle,
+  onGridToggle,
 }: Props) {
   const currentSize = GRID_SIZES.find((s) => s.cols === cols && s.rows === rows);
 
@@ -69,6 +73,14 @@ export function Controls({
         title={muted ? 'Unmute' : 'Mute'}
       >
         {muted ? '🔇' : '🔊'}
+      </button>
+
+      <button
+        className={showGrid ? styles.activeButton : undefined}
+        onClick={onGridToggle}
+        title={showGrid ? 'Hide grid lines' : 'Show grid lines'}
+      >
+        Grid
       </button>
 
       <label className={styles.label}>

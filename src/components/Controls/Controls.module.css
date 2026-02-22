@@ -46,6 +46,11 @@
   opacity: 0.5;
 }
 
+.activeButton {
+  background: rgba(0, 255, 136, 0.22) !important;
+  border-color: rgba(0, 255, 136, 0.6) !important;
+}
+
 .controls input[type='range']:disabled {
   opacity: 0.35;
   cursor: not-allowed;
