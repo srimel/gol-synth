@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, useState } from 'react';
 import type { Grid } from '../../lib/gol';
 import styles from './GameCanvas.module.css';
 
@@ -11,10 +11,32 @@ interface Props {
 
 const CELL_COLOR = '#00ff88';
 const BG_COLOR = '#0a0a0a';
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 8;
+
+type Transform = { zoom: number; panX: number; panY: number };
 
 export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
+  const isPanningRef = useRef(false);
+  const panStartRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number } | null>(null);
+  const pinchRef = useRef<{
+    startDist: number;
+    startZoom: number;
+    startMidX: number;
+    startMidY: number;
+    startPanX: number;
+    startPanY: number;
+  } | null>(null);
+
+  const [transform, setTransform] = useState<Transform>({ zoom: 1, panX: 0, panY: 0 });
+  const transformRef = useRef<Transform>(transform);
+
+  const applyTransform = useCallback((t: Transform) => {
+    transformRef.current = t;
+    setTransform(t);
+  }, []);
 
   // Resize canvas to fill viewport
   useEffect(() => {
@@ -31,6 +53,33 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
     return () => window.removeEventListener('resize', resize);
   }, []);
 
+  // Non-passive wheel listener — React's synthetic onWheel is passive and
+  // can't call preventDefault(), which would allow browser page zoom to fire.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const { zoom, panX, panY } = transformRef.current;
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const worldX = (cx - panX) / zoom;
+      const worldY = (cy - panY) / zoom;
+      const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+      const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+      applyTransform({
+        zoom: newZoom,
+        panX: cx - worldX * newZoom,
+        panY: cy - worldY * newZoom,
+      });
+    };
+
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, [applyTransform]);
+
   // Draw grid every time it changes
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,9 +93,15 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
 
     const w = canvas.width;
     const h = canvas.height;
+    const { zoom, panX, panY } = transform;
 
+    // Reset to identity and fill background in screen space
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = BG_COLOR;
     ctx.fillRect(0, 0, w, h);
+
+    // Apply zoom/pan; all subsequent draws are in world space
+    ctx.setTransform(zoom, 0, 0, zoom, panX, panY);
 
     // Batch all alive cells into a single path → one GPU fill call instead of
     // one fillRect per cell. Significant speedup at large grid sizes.
@@ -76,7 +131,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-  }, [grid, showGrid, cellSize]);
+  }, [grid, showGrid, cellSize, transform]);
 
   const getCellFromCoords = useCallback(
     (clientX: number, clientY: number): { col: number; row: number } | null => {
@@ -85,8 +140,11 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
       const rect = canvas.getBoundingClientRect();
       const rows = grid.length;
       const cols = grid[0]?.length ?? 0;
-      const col = Math.floor((clientX - rect.left) / cellSize);
-      const row = Math.floor((clientY - rect.top) / cellSize);
+      const { zoom, panX, panY } = transformRef.current;
+      const worldX = (clientX - rect.left - panX) / zoom;
+      const worldY = (clientY - rect.top - panY) / zoom;
+      const col = Math.floor(worldX / cellSize);
+      const row = Math.floor(worldY / cellSize);
       if (col < 0 || col >= cols || row < 0 || row >= rows) return null;
       return { col, row };
     },
@@ -95,6 +153,12 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (e.button === 2) {
+        isPanningRef.current = true;
+        const { panX, panY } = transformRef.current;
+        panStartRef.current = { x: e.clientX, y: e.clientY, startPanX: panX, startPanY: panY };
+        return;
+      }
       isDrawingRef.current = true;
       const cell = getCellFromCoords(e.clientX, e.clientY);
       if (cell) onCellToggle(cell.col, cell.row);
@@ -104,20 +168,53 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (isPanningRef.current && panStartRef.current) {
+        const { x, y, startPanX, startPanY } = panStartRef.current;
+        applyTransform({
+          ...transformRef.current,
+          panX: startPanX + (e.clientX - x),
+          panY: startPanY + (e.clientY - y),
+        });
+        return;
+      }
       if (!isDrawingRef.current) return;
       const cell = getCellFromCoords(e.clientX, e.clientY);
       if (cell) onCellToggle(cell.col, cell.row);
     },
-    [getCellFromCoords, onCellToggle]
+    [getCellFromCoords, onCellToggle, applyTransform]
   );
 
   const handleMouseUp = useCallback(() => {
     isDrawingRef.current = false;
+    isPanningRef.current = false;
+    panStartRef.current = null;
+  }, []);
+
+  const handleContextMenu = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
   }, []);
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent<HTMLCanvasElement>) => {
-      e.preventDefault(); // prevent scroll/zoom during drawing
+      e.preventDefault();
+      if (e.touches.length === 2) {
+        isDrawingRef.current = false;
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const { zoom, panX, panY } = transformRef.current;
+        pinchRef.current = {
+          startDist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+          startZoom: zoom,
+          startMidX: (t1.clientX + t2.clientX) / 2 - rect.left,
+          startMidY: (t1.clientY + t2.clientY) / 2 - rect.top,
+          startPanX: panX,
+          startPanY: panY,
+        };
+        return;
+      }
       isDrawingRef.current = true;
       const touch = e.touches[0];
       const cell = getCellFromCoords(touch.clientX, touch.clientY);
@@ -129,16 +226,44 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
   const handleTouchMove = useCallback(
     (e: React.TouchEvent<HTMLCanvasElement>) => {
       e.preventDefault();
+      if (e.touches.length === 2 && pinchRef.current) {
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const { startDist, startZoom, startMidX, startMidY, startPanX, startPanY } = pinchRef.current;
+        const newDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, startZoom * newDist / startDist));
+        const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+        const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+        // Keep world point under initial midpoint fixed, track midpoint movement for pan
+        const worldMidX = (startMidX - startPanX) / startZoom;
+        const worldMidY = (startMidY - startPanY) / startZoom;
+        applyTransform({
+          zoom: newZoom,
+          panX: midX - worldMidX * newZoom,
+          panY: midY - worldMidY * newZoom,
+        });
+        return;
+      }
       if (!isDrawingRef.current) return;
       const touch = e.touches[0];
       const cell = getCellFromCoords(touch.clientX, touch.clientY);
       if (cell) onCellToggle(cell.col, cell.row);
     },
-    [getCellFromCoords, onCellToggle]
+    [getCellFromCoords, onCellToggle, applyTransform]
   );
 
-  const handleTouchEnd = useCallback(() => {
-    isDrawingRef.current = false;
+  const handleTouchEnd = useCallback((e: React.TouchEvent<HTMLCanvasElement>) => {
+    if (e.touches.length === 0) {
+      isDrawingRef.current = false;
+      pinchRef.current = null;
+    } else if (e.touches.length < 2) {
+      // Dropped from 2→1 finger: end pinch but don't start drawing
+      pinchRef.current = null;
+      isDrawingRef.current = false;
+    }
   }, []);
 
   return (
@@ -149,6 +274,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
+      onContextMenu={handleContextMenu}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
