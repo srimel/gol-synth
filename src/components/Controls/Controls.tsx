@@ -65,19 +65,19 @@ export function Controls({
       </label>
 
       <button
-        className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
-        onClick={onMuteToggle}
-        title={muted ? 'Unmute' : 'Mute'}
-      >
-        {muted ? '🔇' : '🔊'}
-      </button>
-
-      <button
         className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
         onClick={onGridToggle}
         title={showGrid ? 'Hide grid lines' : 'Show grid lines'}
       >
         Grid
+      </button>
+
+      <button
+        className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
+        onClick={onMuteToggle}
+        title={muted ? 'Unmute' : 'Mute'}
+      >
+        {muted ? '🔇' : '🔊'}
       </button>
 
       <label className={`${styles.label} ${styles.mobileHidden}`}>
