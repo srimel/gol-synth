@@ -2,33 +2,14 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Grid, StepResult } from '../lib/gol';
 import { createGrid, seedGrid, step } from '../lib/gol';
 
-export function useGameOfLife(cols: number, rows: number) {
-  const [grid, setGrid] = useState<Grid>(() => createGrid(cols, rows));
+export function useGameOfLife(initialCols: number, initialRows: number) {
+  const [grid, setGrid] = useState<Grid>(() => createGrid(initialCols, initialRows));
   const gridRef = useRef(grid);
 
   // Update ref when grid changes
   useEffect(() => {
     gridRef.current = grid;
   }, [grid]);
-
-  // Expand grid when dimensions grow; never shrink or reset existing cells
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: expand-only grid sync
-    setGrid((prev) => {
-      const currentRows = prev.length;
-      const currentCols = prev[0]?.length ?? 0;
-      if (cols <= currentCols && rows <= currentRows) return prev;
-      const newCols = Math.max(cols, currentCols);
-      const newRows = Math.max(rows, currentRows);
-      const expanded = prev.map((row) =>
-        newCols > currentCols ? [...row, ...Array<boolean>(newCols - currentCols).fill(false)] : row
-      );
-      while (expanded.length < newRows) {
-        expanded.push(Array<boolean>(newCols).fill(false));
-      }
-      return expanded;
-    });
-  }, [cols, rows]);
 
   const tick = useCallback((): StepResult => {
     const result = step(gridRef.current);
@@ -37,12 +18,12 @@ export function useGameOfLife(cols: number, rows: number) {
   }, []);
 
   const seed = useCallback(() => {
-    setGrid(seedGrid(cols, rows));
-  }, [cols, rows]);
+    setGrid((prev) => seedGrid(prev[0]?.length ?? 1, prev.length));
+  }, []);
 
   const clear = useCallback(() => {
-    setGrid(createGrid(cols, rows));
-  }, [cols, rows]);
+    setGrid((prev) => createGrid(prev[0]?.length ?? 1, prev.length));
+  }, []);
 
   const toggleCell = useCallback((col: number, row: number) => {
     setGrid((prev) => {
@@ -70,5 +51,24 @@ export function useGameOfLife(cols: number, rows: number) {
     });
   }, []);
 
-  return { grid, tick, seed, clear, toggleCell, prependCells };
+  // Expand grid rightward/downward to at least newCols×newRows. No-op if already large enough.
+  // Call this directly instead of updating cols/rows state to avoid a two-render cascade.
+  const expandGrid = useCallback((newCols: number, newRows: number) => {
+    setGrid((prev) => {
+      const currentRows = prev.length;
+      const currentCols = prev[0]?.length ?? 0;
+      if (newCols <= currentCols && newRows <= currentRows) return prev;
+      const expandedCols = Math.max(newCols, currentCols);
+      const expandedRows = Math.max(newRows, currentRows);
+      const expanded = prev.map((row) =>
+        expandedCols > currentCols ? [...row, ...Array<boolean>(expandedCols - currentCols).fill(false)] : row
+      );
+      while (expanded.length < expandedRows) {
+        expanded.push(Array<boolean>(expandedCols).fill(false));
+      }
+      return expanded;
+    });
+  }, []);
+
+  return { grid, tick, seed, clear, toggleCell, prependCells, expandGrid };
 }
