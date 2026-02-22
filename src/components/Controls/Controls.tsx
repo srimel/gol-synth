@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import styles from './Controls.module.css';
 
 const GRID_SIZES = [
@@ -42,18 +43,28 @@ export function Controls({
   onMuteToggle,
   onGridToggle,
 }: Props) {
+  const [expanded, setExpanded] = useState(false);
   const currentSize = GRID_SIZES.find((s) => s.cols === cols && s.rows === rows);
 
   return (
-    <div className={styles.controls}>
+    <div className={`${styles.controls}${expanded ? ` ${styles.expanded}` : ''}`}>
       <button className={styles.playButton} onClick={onToggleRunning}>
         {running ? '⏸' : '▶'}
       </button>
 
-      <button onClick={onSeed}>Random</button>
-      <button onClick={onClear}>Clear</button>
+      <button
+        className={styles.menuToggle}
+        onClick={() => setExpanded((v) => !v)}
+        title={expanded ? 'Collapse' : 'Expand'}
+        aria-label={expanded ? 'Collapse controls' : 'Expand controls'}
+      >
+        {expanded ? '✕' : '☰'}
+      </button>
 
-      <label className={styles.label}>
+      <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
+      <button className={styles.mobileHidden} onClick={onClear}>Clear</button>
+
+      <label className={`${styles.label} ${styles.mobileHidden}`}>
         <span>Speed</span>
         <input
           type="range"
@@ -68,7 +79,7 @@ export function Controls({
       </label>
 
       <button
-        className={muted ? styles.mutedButton : undefined}
+        className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
         onClick={onMuteToggle}
         title={muted ? 'Unmute' : 'Mute'}
       >
@@ -76,14 +87,14 @@ export function Controls({
       </button>
 
       <button
-        className={showGrid ? styles.activeButton : undefined}
+        className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
         onClick={onGridToggle}
         title={showGrid ? 'Hide grid lines' : 'Show grid lines'}
       >
         Grid
       </button>
 
-      <label className={styles.label}>
+      <label className={`${styles.label} ${styles.mobileHidden}`}>
         <input
           type="range"
           min={0}
@@ -97,7 +108,7 @@ export function Controls({
         <span className={styles.value}>{volume}%</span>
       </label>
 
-      <label className={styles.label}>
+      <label className={`${styles.label} ${styles.mobileHidden}`}>
         <span>Grid</span>
         <select
           value={currentSize?.label ?? ''}

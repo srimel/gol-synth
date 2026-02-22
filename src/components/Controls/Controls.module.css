@@ -88,3 +88,84 @@
   background: #111;
   color: #00ff88;
 }
+
+/* Mobile toggle button — hidden on desktop */
+.menuToggle {
+  display: none;
+}
+
+/* mobileHidden is visible by default (desktop) */
+.mobileHidden {
+  display: flex; /* labels use flex; buttons fall back to inline */
+}
+
+/* Collapsed mobile state (≤768px, no .expanded) */
+@media (max-width: 768px) {
+  .controls {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: auto;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .controls button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .playButton {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  .menuToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .mobileHidden {
+    display: none !important;
+  }
+}
+
+/* Expanded mobile state (≤768px, .expanded on root) */
+@media (max-width: 768px) {
+  .expanded {
+    flex-direction: column;
+    align-items: stretch;
+    width: calc(100vw - 32px);
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .expanded .mobileHidden {
+    display: flex !important;
+  }
+
+  .expanded button {
+    min-height: 44px;
+    min-width: 44px;
+    width: 100%;
+  }
+
+  .expanded input[type='range'] {
+    width: 100%;
+  }
+
+  .expanded select {
+    width: 100%;
+  }
+
+  .expanded .label {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
