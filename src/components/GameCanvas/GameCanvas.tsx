@@ -1,12 +1,17 @@
-import { useRef, useEffect, useCallback, useState } from 'react';
+import { useRef, useEffect, useCallback } from 'react';
 import type { Grid } from '../../lib/gol';
 import styles from './GameCanvas.module.css';
+
+type Transform = { zoom: number; panX: number; panY: number };
 
 interface Props {
   grid: Grid;
   onCellToggle: (col: number, row: number) => void;
   showGrid: boolean;
   cellSize: number;
+  transform: Transform;
+  onTransformChange: (t: Transform) => void;
+  onPrepend: (leftCols: number, topRows: number) => void;
 }
 
 const CELL_COLOR = '#00ff88';
@@ -14,13 +19,11 @@ const BG_COLOR = '#0a0a0a';
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 8;
 
-type Transform = { zoom: number; panX: number; panY: number };
-
-export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
+export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, onTransformChange, onPrepend }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
   const isPanningRef = useRef(false);
-  const panStartRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number } | null>(null);
+  const panStartRef = useRef<{ x: number; y: number } | null>(null);
   const pinchRef = useRef<{
     startDist: number;
     startZoom: number;
@@ -30,13 +33,30 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
     startPanY: number;
   } | null>(null);
 
-  const [transform, setTransform] = useState<Transform>({ zoom: 1, panX: 0, panY: 0 });
   const transformRef = useRef<Transform>(transform);
 
+  // Keep ref in sync with prop so external pan (e.g. WASD) is reflected
+  // in synchronous reads inside event handlers like getCellFromCoords.
+  useEffect(() => {
+    transformRef.current = transform;
+  }, [transform]);
+
   const applyTransform = useCallback((t: Transform) => {
-    transformRef.current = t;
-    setTransform(t);
-  }, []);
+    const { zoom } = t;
+    let { panX, panY } = t;
+    // If pan would reveal world coords < 0, grow the grid leftward/upward and
+    // shift pan back so existing cells don't visually move.
+    const growCols = panX > 0 ? Math.ceil(panX / (zoom * cellSize)) : 0;
+    const growRows = panY > 0 ? Math.ceil(panY / (zoom * cellSize)) : 0;
+    if (growCols > 0 || growRows > 0) {
+      panX -= growCols * cellSize * zoom;
+      panY -= growRows * cellSize * zoom;
+      onPrepend(growCols, growRows);
+    }
+    const adjusted = { zoom, panX, panY };
+    transformRef.current = adjusted;
+    onTransformChange(adjusted);
+  }, [onTransformChange, onPrepend, cellSize]);
 
   // Resize canvas to fill viewport
   useEffect(() => {
@@ -118,14 +138,20 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
     ctx.fill();
 
     if (showGrid) {
+      // Draw lines across the full visible viewport extent (not just the game
+      // grid bounds) so the grid appears infinite — no visible edge anywhere.
+      const startCol = Math.floor(-panX / (zoom * cellSize));
+      const endCol   = Math.ceil((w - panX) / (zoom * cellSize));
+      const startRow = Math.floor(-panY / (zoom * cellSize));
+      const endRow   = Math.ceil((h - panY) / (zoom * cellSize));
       ctx.beginPath();
-      for (let c = 1; c < cols; c++) {
-        ctx.moveTo(c * cellSize, 0);
-        ctx.lineTo(c * cellSize, rows * cellSize);
+      for (let c = startCol; c <= endCol; c++) {
+        ctx.moveTo(c * cellSize, startRow * cellSize);
+        ctx.lineTo(c * cellSize, endRow * cellSize);
       }
-      for (let r = 1; r < rows; r++) {
-        ctx.moveTo(0, r * cellSize);
-        ctx.lineTo(cols * cellSize, r * cellSize);
+      for (let r = startRow; r <= endRow; r++) {
+        ctx.moveTo(startCol * cellSize, r * cellSize);
+        ctx.lineTo(endCol * cellSize, r * cellSize);
       }
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
       ctx.lineWidth = 1;
@@ -155,8 +181,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
     (e: React.MouseEvent<HTMLCanvasElement>) => {
       if (e.button === 2) {
         isPanningRef.current = true;
-        const { panX, panY } = transformRef.current;
-        panStartRef.current = { x: e.clientX, y: e.clientY, startPanX: panX, startPanY: panY };
+        panStartRef.current = { x: e.clientX, y: e.clientY };
         return;
       }
       isDrawingRef.current = true;
@@ -169,11 +194,14 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize }: Props) {
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
       if (isPanningRef.current && panStartRef.current) {
-        const { x, y, startPanX, startPanY } = panStartRef.current;
+        const { x, y } = panStartRef.current;
+        // Incremental pan: apply delta from last position so the prepend
+        // adjustment in applyTransform always works from the correct baseline.
+        panStartRef.current = { x: e.clientX, y: e.clientY };
         applyTransform({
           ...transformRef.current,
-          panX: startPanX + (e.clientX - x),
-          panY: startPanY + (e.clientY - y),
+          panX: transformRef.current.panX + (e.clientX - x),
+          panY: transformRef.current.panY + (e.clientY - y),
         });
         return;
       }
