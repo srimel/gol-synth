@@ -1,4 +1,4 @@
-# gol-synth
+# Conway's Game of Synth
 
 Conway's Game of Life with FM synthesis. Cell births and deaths trigger synthesized sounds, with each cell's grid position mapping to pitch and filter frequency.
 
