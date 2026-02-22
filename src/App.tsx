@@ -4,6 +4,7 @@ import { Controls } from './components/Controls/Controls';
 import { useGameOfLife } from './hooks/useGameOfLife';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import styles from './App.module.css';
 
 const DEFAULT_COLS = 100;
@@ -52,6 +53,14 @@ export default function App() {
     setCols(newCols);
     setRows(newRows);
   }, []);
+
+  useKeyboardShortcuts({
+    onToggleRunning: handleToggleRunning,
+    onSeed: seed,
+    onClear: clear,
+    onSpeedChange: setSpeed,
+    speed,
+  });
 
   useAnimationLoop(() => {
     const { births, deaths } = tick();
