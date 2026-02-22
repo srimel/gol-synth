@@ -14,7 +14,9 @@ bd sync               # Sync with git
 
 ## Landing the Plane (Session Completion)
 
-**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
+**Only run this workflow when the user explicitly says "land the plane".** Do NOT run it automatically after completing a task.
+
+When triggered, complete ALL steps below. Work is NOT complete until `git push` succeeds.
 
 **MANDATORY WORKFLOW:**
 
