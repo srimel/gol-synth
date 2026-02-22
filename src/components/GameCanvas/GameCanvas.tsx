@@ -69,15 +69,15 @@ export function GameCanvas({ grid, onCellToggle }: Props) {
     ctx.fill();
   }, [grid]);
 
-  const getCellFromEvent = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>): { col: number; row: number } | null => {
+  const getCellFromCoords = useCallback(
+    (clientX: number, clientY: number): { col: number; row: number } | null => {
       const canvas = canvasRef.current;
       if (!canvas) return null;
       const rect = canvas.getBoundingClientRect();
       const rows = grid.length;
       const cols = grid[0]?.length ?? 0;
-      const col = Math.floor(((e.clientX - rect.left) / rect.width) * cols);
-      const row = Math.floor(((e.clientY - rect.top) / rect.height) * rows);
+      const col = Math.floor(((clientX - rect.left) / rect.width) * cols);
+      const row = Math.floor(((clientY - rect.top) / rect.height) * rows);
       if (col < 0 || col >= cols || row < 0 || row >= rows) return null;
       return { col, row };
     },
@@ -87,22 +87,48 @@ export function GameCanvas({ grid, onCellToggle }: Props) {
   const handleMouseDown = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
       isDrawingRef.current = true;
-      const cell = getCellFromEvent(e);
+      const cell = getCellFromCoords(e.clientX, e.clientY);
       if (cell) onCellToggle(cell.col, cell.row);
     },
-    [getCellFromEvent, onCellToggle]
+    [getCellFromCoords, onCellToggle]
   );
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
       if (!isDrawingRef.current) return;
-      const cell = getCellFromEvent(e);
+      const cell = getCellFromCoords(e.clientX, e.clientY);
       if (cell) onCellToggle(cell.col, cell.row);
     },
-    [getCellFromEvent, onCellToggle]
+    [getCellFromCoords, onCellToggle]
   );
 
   const handleMouseUp = useCallback(() => {
+    isDrawingRef.current = false;
+  }, []);
+
+  const handleTouchStart = useCallback(
+    (e: React.TouchEvent<HTMLCanvasElement>) => {
+      e.preventDefault(); // prevent scroll/zoom during drawing
+      isDrawingRef.current = true;
+      const touch = e.touches[0];
+      const cell = getCellFromCoords(touch.clientX, touch.clientY);
+      if (cell) onCellToggle(cell.col, cell.row);
+    },
+    [getCellFromCoords, onCellToggle]
+  );
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLCanvasElement>) => {
+      e.preventDefault();
+      if (!isDrawingRef.current) return;
+      const touch = e.touches[0];
+      const cell = getCellFromCoords(touch.clientX, touch.clientY);
+      if (cell) onCellToggle(cell.col, cell.row);
+    },
+    [getCellFromCoords, onCellToggle]
+  );
+
+  const handleTouchEnd = useCallback(() => {
     isDrawingRef.current = false;
   }, []);
 
@@ -114,6 +140,10 @@ export function GameCanvas({ grid, onCellToggle }: Props) {
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
     />
   );
 }
