@@ -14,6 +14,24 @@ interface Props {
   onPrepend: (leftCols: number, topRows: number) => void;
 }
 
+function bresenhamCells(c0: number, r0: number, c1: number, r1: number): Array<{ col: number; row: number }> {
+  const cells: Array<{ col: number; row: number }> = [];
+  const dc = Math.abs(c1 - c0);
+  const dr = Math.abs(r1 - r0);
+  const sc = c0 < c1 ? 1 : -1;
+  const sr = r0 < r1 ? 1 : -1;
+  let err = dc - dr;
+  let c = c0, r = r0;
+  for (;;) {
+    cells.push({ col: c, row: r });
+    if (c === c1 && r === r1) break;
+    const e2 = 2 * err;
+    if (e2 > -dr) { err -= dr; c += sc; }
+    if (e2 < dc) { err += dc; r += sr; }
+  }
+  return cells;
+}
+
 const CELL_COLOR = '#00ff88';
 const BG_COLOR = '#0a0a0a';
 const MIN_ZOOM = 0.5;
@@ -24,6 +42,8 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
   const isDrawingRef = useRef(false);
   const isPanningRef = useRef(false);
   const panStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lastCellRef = useRef<{ col: number; row: number } | null>(null);
+  const visitedCellsRef = useRef<Set<string>>(new Set());
   const pinchRef = useRef<{
     startDist: number;
     startZoom: number;
@@ -185,8 +205,14 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
         return;
       }
       isDrawingRef.current = true;
+      visitedCellsRef.current = new Set();
       const cell = getCellFromCoords(e.clientX, e.clientY);
-      if (cell) onCellToggle(cell.col, cell.row);
+      if (cell) {
+        const key = `${cell.col},${cell.row}`;
+        visitedCellsRef.current.add(key);
+        lastCellRef.current = cell;
+        onCellToggle(cell.col, cell.row);
+      }
     },
     [getCellFromCoords, onCellToggle]
   );
@@ -207,7 +233,17 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       }
       if (!isDrawingRef.current) return;
       const cell = getCellFromCoords(e.clientX, e.clientY);
-      if (cell) onCellToggle(cell.col, cell.row);
+      if (!cell) return;
+      const last = lastCellRef.current;
+      const cells = last ? bresenhamCells(last.col, last.row, cell.col, cell.row) : [cell];
+      for (const c of cells) {
+        const key = `${c.col},${c.row}`;
+        if (!visitedCellsRef.current.has(key)) {
+          visitedCellsRef.current.add(key);
+          onCellToggle(c.col, c.row);
+        }
+      }
+      lastCellRef.current = cell;
     },
     [getCellFromCoords, onCellToggle, applyTransform]
   );
@@ -216,6 +252,8 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     isDrawingRef.current = false;
     isPanningRef.current = false;
     panStartRef.current = null;
+    lastCellRef.current = null;
+    visitedCellsRef.current = new Set();
   }, []);
 
   const handleContextMenu = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -227,6 +265,8 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       e.preventDefault();
       if (e.touches.length === 2) {
         isDrawingRef.current = false;
+        lastCellRef.current = null;
+        visitedCellsRef.current = new Set();
         const t1 = e.touches[0];
         const t2 = e.touches[1];
         const canvas = canvasRef.current;
@@ -244,9 +284,15 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
         return;
       }
       isDrawingRef.current = true;
+      visitedCellsRef.current = new Set();
       const touch = e.touches[0];
       const cell = getCellFromCoords(touch.clientX, touch.clientY);
-      if (cell) onCellToggle(cell.col, cell.row);
+      if (cell) {
+        const key = `${cell.col},${cell.row}`;
+        visitedCellsRef.current.add(key);
+        lastCellRef.current = cell;
+        onCellToggle(cell.col, cell.row);
+      }
     },
     [getCellFromCoords, onCellToggle]
   );
@@ -278,7 +324,17 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       if (!isDrawingRef.current) return;
       const touch = e.touches[0];
       const cell = getCellFromCoords(touch.clientX, touch.clientY);
-      if (cell) onCellToggle(cell.col, cell.row);
+      if (!cell) return;
+      const last = lastCellRef.current;
+      const cells = last ? bresenhamCells(last.col, last.row, cell.col, cell.row) : [cell];
+      for (const c of cells) {
+        const key = `${c.col},${c.row}`;
+        if (!visitedCellsRef.current.has(key)) {
+          visitedCellsRef.current.add(key);
+          onCellToggle(c.col, c.row);
+        }
+      }
+      lastCellRef.current = cell;
     },
     [getCellFromCoords, onCellToggle, applyTransform]
   );
@@ -287,10 +343,14 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     if (e.touches.length === 0) {
       isDrawingRef.current = false;
       pinchRef.current = null;
+      lastCellRef.current = null;
+      visitedCellsRef.current = new Set();
     } else if (e.touches.length < 2) {
       // Dropped from 2→1 finger: end pinch but don't start drawing
       pinchRef.current = null;
       isDrawingRef.current = false;
+      lastCellRef.current = null;
+      visitedCellsRef.current = new Set();
     }
   }, []);
 
