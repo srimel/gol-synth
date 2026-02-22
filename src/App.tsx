@@ -5,10 +5,9 @@ import { useGameOfLife } from './hooks/useGameOfLife';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useGridDimensions, CELL_SIZE } from './hooks/useGridDimensions';
 import styles from './App.module.css';
 
-const DEFAULT_COLS = 100;
-const DEFAULT_ROWS = 60;
 const DEFAULT_SPEED = 5; // ticks per second
 
 const DEFAULT_VOLUME = 80; // 0-100 slider value
@@ -21,8 +20,7 @@ function volumeToDb(v: number): number {
 export default function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
-  const [cols, setCols] = useState(DEFAULT_COLS);
-  const [rows, setRows] = useState(DEFAULT_ROWS);
+  const { cols, rows } = useGridDimensions(CELL_SIZE);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
@@ -53,12 +51,6 @@ export default function App() {
     setRunning((r) => !r);
   }, [initialize]);
 
-  const handleGridSizeChange = useCallback((newCols: number, newRows: number) => {
-    setRunning(false);
-    setCols(newCols);
-    setRows(newRows);
-  }, []);
-
   useKeyboardShortcuts({
     onToggleRunning: handleToggleRunning,
     onSeed: seed,
@@ -76,12 +68,10 @@ export default function App() {
 
   return (
     <div className={styles.app}>
-      <GameCanvas grid={grid} onCellToggle={toggleCell} showGrid={showGrid} />
+      <GameCanvas grid={grid} onCellToggle={toggleCell} showGrid={showGrid} cellSize={CELL_SIZE} />
       <Controls
         running={running}
         speed={speed}
-        cols={cols}
-        rows={rows}
         volume={volume}
         muted={muted}
         showGrid={showGrid}
@@ -89,7 +79,6 @@ export default function App() {
         onSeed={seed}
         onClear={clear}
         onSpeedChange={setSpeed}
-        onGridSizeChange={handleGridSizeChange}
         onVolumeChange={handleVolumeChange}
         onMuteToggle={handleMuteToggle}
         onGridToggle={handleGridToggle}
