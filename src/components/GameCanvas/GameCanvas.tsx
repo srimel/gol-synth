@@ -55,7 +55,8 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
   // Touch gesture state
   const isPinchingRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const isTouchPanningRef = useRef(false);
+  const touchStartTimeRef = useRef<number>(0);
+  const isTouchDrawingRef = useRef(false);
 
   const transformRef = useRef<Transform>(transform);
 
@@ -274,7 +275,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       e.preventDefault();
       if (e.touches.length === 2) {
         isPinchingRef.current = true;
-        isTouchPanningRef.current = false;
+        isTouchDrawingRef.current = false;
         touchStartRef.current = null;
         panStartRef.current = null;
         const t1 = e.touches[0];
@@ -293,12 +294,14 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
         };
         return;
       }
-      // Single finger: record start position; do NOT toggle yet.
-      // Intent (tap vs drag) is resolved in touchmove / touchend.
+      // Single finger: record start position and time; do NOT toggle yet.
+      // Intent (tap vs drag-draw) is resolved in touchmove / touchend.
       const touch = e.touches[0];
       touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-      isTouchPanningRef.current = false;
-      panStartRef.current = null;
+      touchStartTimeRef.current = Date.now();
+      isTouchDrawingRef.current = false;
+      visitedCellsRef.current = new Set();
+      lastCellRef.current = null;
     },
     []
   );
@@ -327,28 +330,56 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
         });
         return;
       }
-      // Single finger: detect tap vs drag and pan if dragging.
+      // Single finger: detect tap vs drag-draw.
+      // Two-finger pan is handled above via midpoint tracking in the pinch path.
       if (!touchStartRef.current) return;
       const touch = e.touches[0];
-      if (!isTouchPanningRef.current) {
+      if (isTouchDrawingRef.current) {
+        // Continue painting cells along the drag path.
+        const cell = getCellFromCoords(touch.clientX, touch.clientY);
+        if (!cell) return;
+        const last = lastCellRef.current;
+        const cells = last ? bresenhamCells(last.col, last.row, cell.col, cell.row) : [cell];
+        for (const c of cells) {
+          const key = `${c.col},${c.row}`;
+          if (!visitedCellsRef.current.has(key)) {
+            visitedCellsRef.current.add(key);
+            onCellToggle(c.col, c.row);
+          }
+        }
+        lastCellRef.current = cell;
+      } else {
+        // Not yet drawing — check if finger has moved enough to start.
+        // 20px threshold absorbs iOS Chrome touch jitter on stationary presses.
         const dx = touch.clientX - touchStartRef.current.x;
         const dy = touch.clientY - touchStartRef.current.y;
-        if (Math.hypot(dx, dy) > 8) {
-          isTouchPanningRef.current = true;
-          panStartRef.current = { x: touch.clientX, y: touch.clientY };
+        if (Math.hypot(dx, dy) > 20) {
+          isTouchDrawingRef.current = true;
+          // Paint the cell at the original touch point (start of the stroke).
+          const startCell = getCellFromCoords(touchStartRef.current.x, touchStartRef.current.y);
+          if (startCell) {
+            const key = `${startCell.col},${startCell.row}`;
+            visitedCellsRef.current.add(key);
+            onCellToggle(startCell.col, startCell.row);
+            lastCellRef.current = startCell;
+          }
+          // Paint from start to current position.
+          const cell = getCellFromCoords(touch.clientX, touch.clientY);
+          if (cell && lastCellRef.current) {
+            const { col: c0, row: r0 } = lastCellRef.current;
+            for (const c of bresenhamCells(c0, r0, cell.col, cell.row)) {
+              const key = `${c.col},${c.row}`;
+              if (!visitedCellsRef.current.has(key)) {
+                visitedCellsRef.current.add(key);
+                onCellToggle(c.col, c.row);
+              }
+            }
+            lastCellRef.current = cell;
+          }
         }
       }
-      if (isTouchPanningRef.current && panStartRef.current) {
-        const { x, y } = panStartRef.current;
-        panStartRef.current = { x: touch.clientX, y: touch.clientY };
-        applyTransform({
-          ...transformRef.current,
-          panX: transformRef.current.panX + (touch.clientX - x),
-          panY: transformRef.current.panY + (touch.clientY - y),
-        });
-      }
     },
-    [applyTransform]
+    [applyTransform, getCellFromCoords, onCellToggle]
   );
 
   const handleTouchEnd = useCallback((e: React.TouchEvent<HTMLCanvasElement>) => {
@@ -360,21 +391,22 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       if (wasPinching) {
         // Flush: trigger grid expansion now that the pinch gesture is complete
         applyTransform(transformRef.current);
-      } else if (!isTouchPanningRef.current && touchStartRef.current) {
-        // Tap: toggle the cell under the original touch point
+      } else if (touchStartRef.current && !isTouchDrawingRef.current) {
+        // Tap: finger never crossed the draw threshold — toggle the cell.
         const cell = getCellFromCoords(touchStartRef.current.x, touchStartRef.current.y);
         if (cell) onCellToggle(cell.col, cell.row);
       }
       touchStartRef.current = null;
-      isTouchPanningRef.current = false;
-      panStartRef.current = null;
+      isTouchDrawingRef.current = false;
+      visitedCellsRef.current = new Set();
+      lastCellRef.current = null;
     } else if (e.touches.length < 2) {
-      // Dropped from 2→1 finger: end pinch but don't start drawing
+      // Dropped from 2→1 finger: end pinch but don't start drawing.
       isPinchingRef.current = false;
       pinchRef.current = null;
       applyTransform(transformRef.current); // flush deferred grid expansion
       touchStartRef.current = null;
-      isTouchPanningRef.current = false;
+      isTouchDrawingRef.current = false;
     }
   }, [applyTransform, getCellFromCoords, onCellToggle]);
 
