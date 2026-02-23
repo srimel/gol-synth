@@ -151,6 +151,7 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
         onGridToggle={handleGridToggle}
       />
+      <span className={styles.shortcutHint}>Press ? for keyboard shortcuts</span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
     </div>
   );
