@@ -50,8 +50,7 @@ When triggered, complete ALL steps below. Work is NOT complete until the PR is o
    ```
 5. **Clean up** - Clear stashes
 6. **Verify** - Branch pushed, PR open and URL returned to user
-7. **Send /usage report** - Run `/usage` in the CLI to show the session token/cost summary and share it with the user
-8. **Hand off** - Provide context for next session
+7. **Hand off** - Provide context for next session
 
 **CRITICAL RULES:**
 - Work is NOT complete until the PR is open and the URL is shown to the user
