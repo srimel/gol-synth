@@ -271,7 +271,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
   }, []);
 
   const handleTouchStart = useCallback(
-    (e: React.TouchEvent<HTMLCanvasElement>) => {
+    (e: TouchEvent) => {
       e.preventDefault();
       if (e.touches.length === 2) {
         isPinchingRef.current = true;
@@ -307,7 +307,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
   );
 
   const handleTouchMove = useCallback(
-    (e: React.TouchEvent<HTMLCanvasElement>) => {
+    (e: TouchEvent) => {
       e.preventDefault();
       if (e.touches.length === 2 && pinchRef.current) {
         const t1 = e.touches[0];
@@ -382,7 +382,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     [applyTransform, getCellFromCoords, onCellToggle]
   );
 
-  const handleTouchEnd = useCallback((e: React.TouchEvent<HTMLCanvasElement>) => {
+  const handleTouchEnd = useCallback((e: TouchEvent) => {
     if (e.touches.length === 0) {
       // All fingers lifted
       const wasPinching = isPinchingRef.current;
@@ -410,6 +410,38 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     }
   }, [applyTransform, getCellFromCoords, onCellToggle]);
 
+  // Keep stable refs to touch handlers so the addEventListener effect below
+  // only runs once (on mount/unmount) while always calling the latest handler.
+  const touchStartRef_ = useRef(handleTouchStart);
+  const touchMoveRef_ = useRef(handleTouchMove);
+  const touchEndRef_ = useRef(handleTouchEnd);
+  useEffect(() => { touchStartRef_.current = handleTouchStart; }, [handleTouchStart]);
+  useEffect(() => { touchMoveRef_.current = handleTouchMove; }, [handleTouchMove]);
+  useEffect(() => { touchEndRef_.current = handleTouchEnd; }, [handleTouchEnd]);
+
+  // Register touch listeners as non-passive so e.preventDefault() works.
+  // React registers synthetic touch events as passive at the root, which makes
+  // e.preventDefault() a no-op — identical to the existing wheel workaround.
+  // Non-passive listeners on the canvas element suppress iOS Chrome's synthetic
+  // mousedown events that would otherwise cause a double-toggle on single tap.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onStart = (e: TouchEvent) => touchStartRef_.current(e);
+    const onMove  = (e: TouchEvent) => touchMoveRef_.current(e);
+    const onEnd   = (e: TouchEvent) => touchEndRef_.current(e);
+    canvas.addEventListener('touchstart',  onStart, { passive: false });
+    canvas.addEventListener('touchmove',   onMove,  { passive: false });
+    canvas.addEventListener('touchend',    onEnd,   { passive: false });
+    canvas.addEventListener('touchcancel', onEnd,   { passive: false });
+    return () => {
+      canvas.removeEventListener('touchstart',  onStart);
+      canvas.removeEventListener('touchmove',   onMove);
+      canvas.removeEventListener('touchend',    onEnd);
+      canvas.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
+
   return (
     <canvas
       ref={canvasRef}
@@ -419,10 +451,6 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
       onContextMenu={handleContextMenu}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
     />
   );
 }
