@@ -127,7 +127,7 @@ export default function App() {
   return (
     <div className={styles.app}>
       <GameCanvas grid={grid} onCellToggle={toggleCell} showGrid={showGrid} cellSize={CELL_SIZE} transform={transform} onTransformChange={applyTransform} onPrepend={handlePrepend} />
-      <span className={styles.genCounter}>Gen {generation}</span>
+      <span className={styles.genCounter}>Gen: {generation}</span>
       <Controls
         running={running}
         speed={speed}
