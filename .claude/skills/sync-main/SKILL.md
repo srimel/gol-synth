@@ -1,6 +1,6 @@
 ---
 name: sync-main
-description: Use this skill when the user says "sync main", "switch to main", "go to main", "pull main", or asks to compact and switch branches. Compacts context, switches to the main branch, and pulls latest. Pauses if there are uncommitted changes.
+description: Use this skill when the user says "sync main", "switch to main", "go to main", or "pull main". Switches to the main branch and pulls latest. Pauses if there are uncommitted changes.
 ---
 
 When this skill is invoked, follow these steps in order. Do not skip any step.
@@ -27,11 +27,7 @@ Act on the response:
 
 If `git status --short` output is empty (clean working tree), proceed directly to Step 2.
 
-## Step 2: Compact context
-
-Run `/compact` now using the Skill tool. Then continue to Step 3.
-
-## Step 3: Switch to main and pull
+## Step 2: Switch to main and pull
 
 Run:
 
@@ -41,6 +37,6 @@ git checkout main && git pull
 
 If anything fails, show the error and ask what the user wants to do.
 
-## Step 4: Done
+## Step 3: Done
 
 Report the result: confirm the current branch is main and whether the pull brought in new commits.
