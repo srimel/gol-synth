@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { GameCanvas } from './components/GameCanvas/GameCanvas';
 import { Controls } from './components/Controls/Controls';
+import { ShortcutLegend } from './components/ShortcutLegend/ShortcutLegend';
 import { useGameOfLife } from './hooks/useGameOfLife';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
@@ -55,6 +56,7 @@ export default function App() {
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
+  const [showLegend, setShowLegend] = useState(false);
 
   const gridCols = grid[0]?.length ?? 0;
   const gridRows = grid.length;
@@ -97,6 +99,10 @@ export default function App() {
     setShowGrid((s) => !s);
   }, []);
 
+  const handleLegendToggle = useCallback(() => {
+    setShowLegend((s) => !s);
+  }, []);
+
   const intervalMs = Math.round(1000 / speed);
 
   const handleToggleRunning = useCallback(async () => {
@@ -111,6 +117,8 @@ export default function App() {
     onToggleRunning: handleToggleRunning,
     onSeed: handleSeed,
     onClear: handleClear,
+    onMuteToggle: handleMuteToggle,
+    onLegendToggle: handleLegendToggle,
     onSpeedChange: setSpeed,
     onPan: handlePan,
     speed,
@@ -142,6 +150,7 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
         onGridToggle={handleGridToggle}
       />
+      {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
     </div>
   );
 }
