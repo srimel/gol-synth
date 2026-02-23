@@ -5,3 +5,15 @@
   overflow: hidden;
   background: #0a0a0a;
 }
+
+.genCounter {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 100;
+}
