@@ -43,7 +43,9 @@
 }
 
 .mutedButton {
-  opacity: 0.5;
+  background: rgba(255, 60, 60, 0.15) !important;
+  border-color: rgba(255, 60, 60, 0.5) !important;
+  color: #ff6060 !important;
 }
 
 .activeButton {

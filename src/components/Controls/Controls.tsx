@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tooltip } from '../Tooltip/Tooltip';
 import styles from './Controls.module.css';
 
 interface Props {
@@ -34,21 +35,26 @@ export function Controls({
 
   return (
     <div className={`${styles.controls}${expanded ? ` ${styles.expanded}` : ''}`}>
-      <button className={styles.playButton} onClick={onToggleRunning}>
-        {running ? '⏸' : '▶'}
-      </button>
+      <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">
+        <button className={styles.playButton} onClick={onToggleRunning}>
+          {running ? '⏸' : '▶'}
+        </button>
+      </Tooltip>
 
       <button
         className={styles.menuToggle}
         onClick={() => setExpanded((v) => !v)}
-        title={expanded ? 'Collapse' : 'Expand'}
         aria-label={expanded ? 'Collapse controls' : 'Expand controls'}
       >
         {expanded ? '✕' : '☰'}
       </button>
 
-      <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
-      <button className={styles.mobileHidden} onClick={onClear}>Clear</button>
+      <Tooltip label="Random" shortcut="R">
+        <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
+      </Tooltip>
+      <Tooltip label="Clear" shortcut="C">
+        <button className={styles.mobileHidden} onClick={onClear}>Clear</button>
+      </Tooltip>
 
       <label className={`${styles.label} ${styles.mobileHidden}`}>
         <span>Speed</span>
@@ -64,21 +70,23 @@ export function Controls({
         <span className={styles.value}>{speed}/s</span>
       </label>
 
-      <button
-        className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
-        onClick={onGridToggle}
-        title={showGrid ? 'Hide grid lines' : 'Show grid lines'}
-      >
-        Grid
-      </button>
+      <Tooltip label={showGrid ? 'Hide grid' : 'Show grid'} shortcut="G">
+        <button
+          className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
+          onClick={onGridToggle}
+        >
+          Grid
+        </button>
+      </Tooltip>
 
-      <button
-        className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
-        onClick={onMuteToggle}
-        title={muted ? 'Unmute' : 'Mute'}
-      >
-        {muted ? '🔇' : '🔊'}
-      </button>
+      <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
+        <button
+          className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
+          onClick={onMuteToggle}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+      </Tooltip>
 
       <label className={`${styles.label} ${styles.mobileHidden}`}>
         <input
