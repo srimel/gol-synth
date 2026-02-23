@@ -68,6 +68,12 @@
   text-align: right;
 }
 
+.generation {
+  color: #00ff88;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+}
+
 .controls input[type='range'] {
   accent-color: #00ff88;
   width: 90px;

@@ -3,6 +3,7 @@ import styles from './Controls.module.css';
 
 interface Props {
   running: boolean;
+  generation: number;
   speed: number; // ticks per second
   volume: number; // 0-100
   muted: boolean;
@@ -18,6 +19,7 @@ interface Props {
 
 export function Controls({
   running,
+  generation,
   speed,
   volume,
   muted,
@@ -49,6 +51,8 @@ export function Controls({
 
       <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
       <button className={styles.mobileHidden} onClick={onClear}>Clear</button>
+
+      <span className={`${styles.generation} ${styles.mobileHidden}`}>Gen {generation}</span>
 
       <label className={`${styles.label} ${styles.mobileHidden}`}>
         <span>Speed</span>

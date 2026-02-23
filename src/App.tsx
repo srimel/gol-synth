@@ -51,6 +51,7 @@ export default function App() {
     return () => window.removeEventListener('resize', update);
   }, [expandGrid]);
 
+  const [generation, setGeneration] = useState(0);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
@@ -103,10 +104,13 @@ export default function App() {
     setRunning((r) => !r);
   }, [initialize]);
 
+  const handleSeed = useCallback(() => { setGeneration(0); seed(); }, [seed]);
+  const handleClear = useCallback(() => { setGeneration(0); clear(); }, [clear]);
+
   useKeyboardShortcuts({
     onToggleRunning: handleToggleRunning,
-    onSeed: seed,
-    onClear: clear,
+    onSeed: handleSeed,
+    onClear: handleClear,
     onSpeedChange: setSpeed,
     onPan: handlePan,
     speed,
@@ -114,6 +118,7 @@ export default function App() {
 
   useAnimationLoop(() => {
     const { births, deaths } = tick();
+    setGeneration((g) => g + 1);
     if (births.length > 0 || deaths.length > 0) {
       playEvents(births, deaths);
     }
@@ -124,13 +129,14 @@ export default function App() {
       <GameCanvas grid={grid} onCellToggle={toggleCell} showGrid={showGrid} cellSize={CELL_SIZE} transform={transform} onTransformChange={applyTransform} onPrepend={handlePrepend} />
       <Controls
         running={running}
+        generation={generation}
         speed={speed}
         volume={volume}
         muted={muted}
         showGrid={showGrid}
         onToggleRunning={handleToggleRunning}
-        onSeed={seed}
-        onClear={clear}
+        onSeed={handleSeed}
+        onClear={handleClear}
         onSpeedChange={setSpeed}
         onVolumeChange={handleVolumeChange}
         onMuteToggle={handleMuteToggle}
