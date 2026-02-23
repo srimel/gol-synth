@@ -10,6 +10,7 @@ const SHORTCUTS = [
   { key: 'R', label: 'Random seed' },
   { key: 'C', label: 'Clear' },
   { key: 'M', label: 'Mute / Unmute' },
+  { key: 'G', label: 'Toggle grid' },
   { key: '?', label: 'Show shortcuts' },
   { key: 'WASD', label: 'Pan' },
   { key: '+  /  −', label: 'Speed up / down' },

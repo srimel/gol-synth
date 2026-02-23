@@ -118,6 +118,7 @@ export default function App() {
     onSeed: handleSeed,
     onClear: handleClear,
     onMuteToggle: handleMuteToggle,
+    onGridToggle: handleGridToggle,
     onLegendToggle: handleLegendToggle,
     onSpeedChange: setSpeed,
     onPan: handlePan,

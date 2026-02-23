@@ -70,13 +70,14 @@ export function Controls({
         <span className={styles.value}>{speed}/s</span>
       </label>
 
-      <button
-        className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
-        onClick={onGridToggle}
-        title={showGrid ? 'Hide grid lines' : 'Show grid lines'}
-      >
-        Grid
-      </button>
+      <Tooltip label={showGrid ? 'Hide grid' : 'Show grid'} shortcut="G">
+        <button
+          className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
+          onClick={onGridToggle}
+        >
+          Grid
+        </button>
+      </Tooltip>
 
       <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
         <button

@@ -5,6 +5,7 @@ interface Shortcuts {
   onSeed: () => void;
   onClear: () => void;
   onMuteToggle: () => void;
+  onGridToggle: () => void;
   onLegendToggle: () => void;
   onSpeedChange: (speed: number) => void;
   onPan: (dx: number, dy: number) => void;
@@ -20,6 +21,7 @@ export function useKeyboardShortcuts({
   onSeed,
   onClear,
   onMuteToggle,
+  onGridToggle,
   onLegendToggle,
   onSpeedChange,
   onPan,
@@ -75,6 +77,10 @@ export function useKeyboardShortcuts({
         case 'M':
           onMuteToggle();
           break;
+        case 'g':
+        case 'G':
+          onGridToggle();
+          break;
         case '?':
           onLegendToggle();
           break;
@@ -106,5 +112,5 @@ export function useKeyboardShortcuts({
         rafRef.current = undefined;
       }
     };
-  }, [onToggleRunning, onSeed, onClear, onMuteToggle, onLegendToggle, onSpeedChange, speed]);
+  }, [onToggleRunning, onSeed, onClear, onMuteToggle, onGridToggle, onLegendToggle, onSpeedChange, speed]);
 }
