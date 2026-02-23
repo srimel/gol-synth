@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Tooltip } from '../Tooltip/Tooltip';
 import styles from './Controls.module.css';
 
@@ -32,9 +32,22 @@ export function Controls({
   onGridToggle,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Collapse when clicking outside the controls panel
+  useEffect(() => {
+    if (!expanded) return;
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [expanded]);
 
   return (
-    <div className={`${styles.controls}${expanded ? ` ${styles.expanded}` : ''}`}>
+    <div ref={containerRef} className={`${styles.controls}${expanded ? ` ${styles.expanded}` : ''}`}>
       <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">
         <button className={styles.playButton} onClick={onToggleRunning}>
           {running ? '⏸' : '▶'}
@@ -43,11 +56,21 @@ export function Controls({
 
       <button
         className={styles.menuToggle}
-        onClick={() => setExpanded((v) => !v)}
-        aria-label={expanded ? 'Collapse controls' : 'Expand controls'}
+        onClick={() => setExpanded(true)}
+        aria-label="Expand controls"
       >
-        {expanded ? '✕' : '☰'}
+        ☰
       </button>
+
+      {expanded && (
+        <button
+          className={styles.minimizeButton}
+          onClick={() => setExpanded(false)}
+          aria-label="Collapse controls"
+        >
+          ✕
+        </button>
+      )}
 
       <Tooltip label="Random" shortcut="R">
         <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
@@ -81,7 +104,7 @@ export function Controls({
 
       <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
         <button
-          className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
+          className={muted ? styles.mutedButton : ''}
           onClick={onMuteToggle}
         >
           {muted ? '🔇' : '🔊'}

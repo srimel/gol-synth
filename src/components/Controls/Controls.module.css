@@ -96,6 +96,11 @@
   display: none;
 }
 
+/* Minimize button — hidden on desktop, shown absolute top-right when expanded */
+.minimizeButton {
+  display: none;
+}
+
 /* mobileHidden is visible by default (desktop) */
 .mobileHidden {
   display: flex; /* labels use flex; buttons fall back to inline */
@@ -130,6 +135,19 @@
     min-width: 44px;
   }
 
+  .minimizeButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+
   .mobileHidden {
     display: none !important;
   }
@@ -153,6 +171,8 @@
     min-height: 44px;
     min-width: 44px;
     width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 
   .expanded input[type='range'] {
@@ -165,9 +185,9 @@
 
   .expanded .label {
     flex-direction: row;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
   }
 }
