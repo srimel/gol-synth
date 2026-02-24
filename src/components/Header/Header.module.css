@@ -38,20 +38,3 @@
 .aboutLink:hover {
   color: #00ff88;
 }
-
-.toggleBtn {
-  background: rgba(0, 255, 136, 0.08);
-  border: 1px solid rgba(0, 255, 136, 0.25);
-  color: #00ff88;
-  padding: 3px 9px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 11px;
-  transition: background 0.12s, border-color 0.12s;
-}
-
-.toggleBtn:hover {
-  background: rgba(0, 255, 136, 0.18);
-  border-color: rgba(0, 255, 136, 0.5);
-}
