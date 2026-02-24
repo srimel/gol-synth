@@ -106,7 +106,7 @@
   .controls {
     flex-direction: row;
     flex-wrap: nowrap;
-    width: auto;
+    max-width: calc(100vw - 32px);
     padding: 8px 12px;
     gap: 8px;
   }
