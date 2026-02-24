@@ -12,10 +12,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev       # start dev server (Vite HMR)
 npm run build     # tsc -b && vite build
 npm run lint      # ESLint
+npm run test      # Vitest (run once)
 npm run preview   # serve the production build locally
 ```
 
-There are no tests yet.
+## Pre-Commit Gate
+
+> **HARD RULE: Always run lint and tests before committing.** Both must pass clean.
+
+```bash
+npm run lint && npm run test
+```
+
+Fix all errors before staging and committing. Do not bypass with `--no-verify` or skip steps.
 
 ## Architecture
 

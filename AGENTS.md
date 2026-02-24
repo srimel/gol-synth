@@ -41,7 +41,11 @@ When triggered, complete ALL steps below. Work is NOT complete until the PR is o
 **MANDATORY WORKFLOW:**
 
 1. **File issues for remaining work** - Create issues for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
+2. **Run quality gates** (required if code changed):
+   ```bash
+   npm run lint && npm run test
+   ```
+   Both must pass before committing or opening a PR.
 3. **Update issue status** - Close finished work, update in-progress items
 4. **PUSH BRANCH AND OPEN PR** - This is MANDATORY:
    ```bash
@@ -58,6 +62,7 @@ When triggered, complete ALL steps below. Work is NOT complete until the PR is o
 
 - Work is NOT complete until the PR is open and the URL is shown to the user
 - NEVER commit directly to `main`
+- ALWAYS run `npm run lint && npm run test` before committing — both must pass
 - NEVER stop before pushing and opening the PR
 - NEVER say "ready to push when you are" - YOU must push and open the PR
 - If push fails, resolve and retry until it succeeds
