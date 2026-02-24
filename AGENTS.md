@@ -14,6 +14,8 @@ bd sync               # Sync with git
 
 ## Branching Strategy
 
+> **HARD RULE: NEVER commit directly to `main`.** All work — no matter how small — must happen on a feature branch and go through a PR. Before writing any code, verify you are NOT on `main` with `git branch --show-current`. If you are on `main`, create a branch first.
+
 **One branch per epic/feature.** Never reuse a branch that has already been merged or was created for a different epic.
 
 - **When starting work on a new Beads epic**, create a fresh branch before writing any code:
