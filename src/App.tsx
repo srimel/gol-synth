@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { GameCanvas } from './components/GameCanvas/GameCanvas';
-import { Controls } from './components/Controls/Controls';
+import { ControlBar } from './components/ControlBar/ControlBar';
 import { ShortcutLegend } from './components/ShortcutLegend/ShortcutLegend';
 import { AboutModal } from './components/AboutModal/AboutModal';
 import { Header } from './components/Header/Header';
@@ -14,12 +14,6 @@ type Transform = { zoom: number; panX: number; panY: number };
 
 const DEFAULT_SPEED = 5; // ticks per second
 
-const DEFAULT_VOLUME = 80; // 0-100 slider value
-
-function volumeToDb(v: number): number {
-  // 0 → -40 dB, 100 → 0 dB
-  return (v / 100) * 40 - 40;
-}
 
 export default function App() {
   const [running, setRunning] = useState(false);
@@ -57,7 +51,6 @@ export default function App() {
   }, [expandGrid]);
 
   const [generation, setGeneration] = useState(0);
-  const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
@@ -68,7 +61,6 @@ export default function App() {
   const {
     initialize,
     playEvents,
-    setVolume: setEngineVolume,
     setMuted: setEngineMuted,
   } = useAudioEngine(gridCols, gridRows);
 
@@ -97,14 +89,6 @@ export default function App() {
       prependCells(leftCols, topRows);
     },
     [prependCells]
-  );
-
-  const handleVolumeChange = useCallback(
-    (v: number) => {
-      setVolume(v);
-      setEngineVolume(volumeToDb(v));
-    },
-    [setEngineVolume]
   );
 
   const handleMuteToggle = useCallback(() => {
@@ -177,19 +161,13 @@ export default function App() {
       <span className="fixed top-4 left-4 text-white font-mono text-[13px] pointer-events-none select-none z-[100]">
         Gen: {generation}
       </span>
-      <Controls
+      <ControlBar
         running={running}
-        speed={speed}
-        volume={volume}
         muted={muted}
-        showGrid={showGrid}
         onToggleRunning={handleToggleRunning}
         onSeed={handleSeed}
         onClear={handleClear}
-        onSpeedChange={setSpeed}
-        onVolumeChange={handleVolumeChange}
         onMuteToggle={handleMuteToggle}
-        onGridToggle={handleGridToggle}
       />
       <Header onAbout={() => setShowAbout(true)} />
       <span className="fixed bottom-1.5 left-1/2 -translate-x-1/2 text-white/35 font-mono text-[11px] pointer-events-none select-none whitespace-nowrap z-[100]">
