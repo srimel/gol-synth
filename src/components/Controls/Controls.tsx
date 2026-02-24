@@ -34,7 +34,7 @@ export function Controls({
   const [expanded, setExpanded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Collapse when clicking outside the controls panel
+  // Collapse sliders panel when clicking outside the controls
   useEffect(() => {
     if (!expanded) return;
     const handler = (e: MouseEvent) => {
@@ -47,55 +47,23 @@ export function Controls({
   }, [expanded]);
 
   return (
-    <div ref={containerRef} className={`${styles.controls}${expanded ? ` ${styles.expanded}` : ''}`}>
+    <div ref={containerRef} className={styles.controls}>
       <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">
         <button className={styles.playButton} onClick={onToggleRunning}>
           {running ? '⏸' : '▶'}
         </button>
       </Tooltip>
 
-      <button
-        className={styles.menuToggle}
-        onClick={() => setExpanded(true)}
-        aria-label="Expand controls"
-      >
-        ☰
-      </button>
-
-      {expanded && (
-        <button
-          className={styles.minimizeButton}
-          onClick={() => setExpanded(false)}
-          aria-label="Collapse controls"
-        >
-          ✕
-        </button>
-      )}
-
       <Tooltip label="Random" shortcut="R">
-        <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
+        <button onClick={onSeed}>Random</button>
       </Tooltip>
       <Tooltip label="Clear" shortcut="C">
-        <button className={styles.mobileHidden} onClick={onClear}>Clear</button>
+        <button onClick={onClear}>Clear</button>
       </Tooltip>
-
-      <label className={`${styles.label} ${styles.mobileHidden}`}>
-        <span>Speed</span>
-        <input
-          type="range"
-          min={1}
-          max={20}
-          step={1}
-          value={speed}
-          onChange={(e) => onSpeedChange(Number(e.target.value))}
-          title={`${speed} ticks/s`}
-        />
-        <span className={styles.value}>{speed}/s</span>
-      </label>
 
       <Tooltip label={showGrid ? 'Hide grid' : 'Show grid'} shortcut="G">
         <button
-          className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
+          className={showGrid ? styles.activeButton : ''}
           onClick={onGridToggle}
         >
           Grid
@@ -111,20 +79,46 @@ export function Controls({
         </button>
       </Tooltip>
 
-      <label className={`${styles.label} ${styles.mobileHidden}`}>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={volume}
-          disabled={muted}
-          onChange={(e) => onVolumeChange(Number(e.target.value))}
-          title={`Volume ${volume}%`}
-        />
-        <span className={styles.value}>{volume}%</span>
-      </label>
+      {/* Sliders: inline on desktop; floating panel above bar on mobile */}
+      <div className={`${styles.slidersPanel}${expanded ? ` ${styles.slidersOpen}` : ''}`}>
+        <label className={styles.label}>
+          <span>Speed</span>
+          <input
+            type="range"
+            min={1}
+            max={20}
+            step={1}
+            value={speed}
+            onChange={(e) => onSpeedChange(Number(e.target.value))}
+            title={`${speed} ticks/s`}
+          />
+          <span className={styles.value}>{speed}/s</span>
+        </label>
 
+        <label className={styles.label}>
+          <span>Vol</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={volume}
+            disabled={muted}
+            onChange={(e) => onVolumeChange(Number(e.target.value))}
+            title={`Volume ${volume}%`}
+          />
+          <span className={styles.value}>{volume}%</span>
+        </label>
+      </div>
+
+      {/* Hamburger — mobile only, toggles sliders panel */}
+      <button
+        className={`${styles.menuToggle}${expanded ? ` ${styles.activeButton}` : ''}`}
+        onClick={() => setExpanded((v) => !v)}
+        aria-label={expanded ? 'Collapse sliders' : 'Expand sliders'}
+      >
+        ☰
+      </button>
     </div>
   );
 }

@@ -91,22 +91,17 @@
   color: #00ff88;
 }
 
-/* Mobile toggle button — hidden on desktop */
+/* Sliders panel: on desktop, children participate directly in the bar's flex row */
+.slidersPanel {
+  display: contents;
+}
+
+/* Hamburger toggle — hidden on desktop */
 .menuToggle {
   display: none;
 }
 
-/* Minimize button — hidden on desktop, shown absolute top-right when expanded */
-.minimizeButton {
-  display: none;
-}
-
-/* mobileHidden is visible by default (desktop) */
-.mobileHidden {
-  display: flex; /* labels use flex; buttons fall back to inline */
-}
-
-/* Collapsed mobile state (≤768px, no .expanded) */
+/* ── Mobile (≤768px) ────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .controls {
     flex-direction: row;
@@ -126,6 +121,7 @@
     min-width: 44px !important;
   }
 
+  /* Hamburger visible on mobile */
   .menuToggle {
     display: inline-flex;
     align-items: center;
@@ -135,59 +131,33 @@
     min-width: 44px;
   }
 
-  .minimizeButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    min-height: 36px;
-    min-width: 36px;
-    padding: 4px 8px;
-    font-size: 14px;
-  }
-
-  .mobileHidden {
-    display: none !important;
-  }
-}
-
-/* Expanded mobile state (≤768px, .expanded on root) */
-@media (max-width: 768px) {
-  .expanded {
+  /* Sliders panel: hidden by default, floats above the bar when open */
+  .slidersPanel {
+    display: none;
     flex-direction: column;
-    align-items: stretch;
-    width: calc(100vw - 32px);
-    gap: 10px;
-    padding: 12px 14px;
+    gap: 12px;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: rgba(8, 8, 8, 0.95);
+    border: 1px solid rgba(0, 255, 136, 0.18);
+    border-radius: 10px;
+    padding: 14px 16px;
+    backdrop-filter: blur(10px);
   }
 
-  .expanded .mobileHidden {
-    display: flex !important;
+  .slidersOpen {
+    display: flex;
   }
 
-  .expanded button {
-    min-height: 44px;
-    min-width: 44px;
-    width: 100%;
+  .slidersPanel input[type='range'] {
+    flex: 1;
+    width: auto;
+  }
+
+  .slidersPanel .label {
     justify-content: center;
-    text-align: center;
-  }
-
-  .expanded input[type='range'] {
-    width: 100%;
-  }
-
-  .expanded select {
-    width: 100%;
-  }
-
-  .expanded .label {
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 10px;
   }
 }
