@@ -2,6 +2,8 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { GameCanvas } from './components/GameCanvas/GameCanvas';
 import { Controls } from './components/Controls/Controls';
 import { ShortcutLegend } from './components/ShortcutLegend/ShortcutLegend';
+import { AboutModal } from './components/AboutModal/AboutModal';
+import { Header } from './components/Header/Header';
 import { useGameOfLife } from './hooks/useGameOfLife';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
@@ -57,6 +59,7 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
 
   const gridCols = grid[0]?.length ?? 0;
   const gridRows = grid.length;
@@ -151,8 +154,10 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
         onGridToggle={handleGridToggle}
       />
+      <Header onAbout={() => setShowAbout(true)} />
       <span className={styles.shortcutHint}>Press ? for keyboard shortcuts</span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
+      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
     </div>
   );
 }
