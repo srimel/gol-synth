@@ -9,7 +9,6 @@ import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { CELL_SIZE } from './hooks/useGridDimensions';
-import styles from './App.module.css';
 
 type Transform = { zoom: number; panX: number; panY: number };
 
@@ -164,7 +163,7 @@ export default function App() {
   );
 
   return (
-    <div className={styles.app}>
+    <div className="relative w-screen h-screen overflow-hidden bg-[#0a0a0a]">
       <GameCanvas
         grid={grid}
         onCellToggle={toggleCell}
@@ -175,7 +174,9 @@ export default function App() {
         onPrepend={handlePrepend}
         running={running}
       />
-      <span className={styles.genCounter}>Gen: {generation}</span>
+      <span className="fixed top-4 left-4 text-white font-mono text-[13px] pointer-events-none select-none z-[100]">
+        Gen: {generation}
+      </span>
       <Controls
         running={running}
         speed={speed}
@@ -191,7 +192,9 @@ export default function App() {
         onGridToggle={handleGridToggle}
       />
       <Header onAbout={() => setShowAbout(true)} />
-      <span className={styles.shortcutHint}>Press ? for keyboard shortcuts</span>
+      <span className="fixed bottom-1.5 left-1/2 -translate-x-1/2 text-white/35 font-mono text-[11px] pointer-events-none select-none whitespace-nowrap z-[100]">
+        Press ? for keyboard shortcuts
+      </span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
     </div>
