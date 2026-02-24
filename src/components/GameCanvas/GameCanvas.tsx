@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, useState } from 'react';
 import type { Grid } from '../../lib/gol';
 import styles from './GameCanvas.module.css';
 
@@ -12,6 +12,7 @@ interface Props {
   transform: Transform;
   onTransformChange: (t: Transform) => void;
   onPrepend: (leftCols: number, topRows: number) => void;
+  running: boolean;
 }
 
 function bresenhamCells(c0: number, r0: number, c1: number, r1: number): Array<{ col: number; row: number }> {
@@ -37,7 +38,7 @@ const BG_COLOR = '#0a0a0a';
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 8;
 
-export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, onTransformChange, onPrepend }: Props) {
+export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, onTransformChange, onPrepend, running }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
   const isPanningRef = useRef(false);
@@ -52,6 +53,8 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     startPanX: number;
     startPanY: number;
   } | null>(null);
+  const [hoveredCell, setHoveredCell] = useState<{ col: number; row: number } | null>(null);
+
   // Touch gesture state
   const isPinchingRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -187,7 +190,13 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-  }, [grid, showGrid, cellSize, transform]);
+
+    // Hover highlight — only when paused and cursor is over a valid cell
+    if (!running && hoveredCell) {
+      ctx.fillStyle = 'rgba(200, 200, 200, 0.25)';
+      ctx.fillRect(hoveredCell.col * cellSize + 0.5, hoveredCell.row * cellSize + 0.5, cellSize - 1, cellSize - 1);
+    }
+  }, [grid, showGrid, cellSize, transform, hoveredCell, running]);
 
   const getCellFromCoords = useCallback(
     (clientX: number, clientY: number): { col: number; row: number } | null => {
@@ -241,22 +250,34 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
         });
         return;
       }
-      if (!isDrawingRef.current) return;
-      const cell = getCellFromCoords(e.clientX, e.clientY);
-      if (!cell) return;
-      const last = lastCellRef.current;
-      const cells = last ? bresenhamCells(last.col, last.row, cell.col, cell.row) : [cell];
-      for (const c of cells) {
-        const key = `${c.col},${c.row}`;
-        if (!visitedCellsRef.current.has(key)) {
-          visitedCellsRef.current.add(key);
-          onCellToggle(c.col, c.row);
+      if (isDrawingRef.current) {
+        const cell = getCellFromCoords(e.clientX, e.clientY);
+        if (!cell) return;
+        const last = lastCellRef.current;
+        const cells = last ? bresenhamCells(last.col, last.row, cell.col, cell.row) : [cell];
+        for (const c of cells) {
+          const key = `${c.col},${c.row}`;
+          if (!visitedCellsRef.current.has(key)) {
+            visitedCellsRef.current.add(key);
+            onCellToggle(c.col, c.row);
+          }
+        }
+        lastCellRef.current = cell;
+      } else {
+        // Update hover highlight when paused; clear it when running
+        if (running) {
+          setHoveredCell(null);
+        } else {
+          setHoveredCell(getCellFromCoords(e.clientX, e.clientY));
         }
       }
-      lastCellRef.current = cell;
     },
-    [getCellFromCoords, onCellToggle, applyTransform]
+    [getCellFromCoords, onCellToggle, applyTransform, running]
   );
+
+  const handleMouseLeave = useCallback(() => {
+    setHoveredCell(null);
+  }, []);
 
   const handleMouseUp = useCallback(() => {
     isDrawingRef.current = false;
@@ -449,7 +470,7 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
+      onMouseLeave={handleMouseLeave}
       onContextMenu={handleContextMenu}
     />
   );
