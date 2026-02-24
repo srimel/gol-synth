@@ -121,16 +121,21 @@
   }
 
   .playButton {
-    flex: 1 !important;
+    flex: 1.5 !important;
     min-width: 0 !important;
     min-height: 44px !important;
     padding: 0 6px !important;
   }
 
+  /* Mute button gets same extra width as play/hamburger */
+  .muteButton {
+    flex: 1.5;
+  }
+
   /* Hamburger visible on mobile */
   .menuToggle {
     display: inline-flex;
-    flex: 1;
+    flex: 1.5;
     min-width: 0;
     align-items: center;
     justify-content: center;

@@ -72,7 +72,7 @@ export function Controls({
 
       <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
         <button
-          className={muted ? styles.mutedButton : ''}
+          className={`${styles.muteButton}${muted ? ` ${styles.mutedButton}` : ''}`}
           onClick={onMuteToggle}
         >
           {muted ? '🔇' : '🔊'}
