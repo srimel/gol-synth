@@ -15,20 +15,32 @@ interface Props {
   running: boolean;
 }
 
-function bresenhamCells(c0: number, r0: number, c1: number, r1: number): Array<{ col: number; row: number }> {
+function bresenhamCells(
+  c0: number,
+  r0: number,
+  c1: number,
+  r1: number
+): Array<{ col: number; row: number }> {
   const cells: Array<{ col: number; row: number }> = [];
   const dc = Math.abs(c1 - c0);
   const dr = Math.abs(r1 - r0);
   const sc = c0 < c1 ? 1 : -1;
   const sr = r0 < r1 ? 1 : -1;
   let err = dc - dr;
-  let c = c0, r = r0;
+  let c = c0,
+    r = r0;
   for (;;) {
     cells.push({ col: c, row: r });
     if (c === c1 && r === r1) break;
     const e2 = 2 * err;
-    if (e2 > -dr) { err -= dr; c += sc; }
-    if (e2 < dc) { err += dc; r += sr; }
+    if (e2 > -dr) {
+      err -= dr;
+      c += sc;
+    }
+    if (e2 < dc) {
+      err += dc;
+      r += sr;
+    }
   }
   return cells;
 }
@@ -38,7 +50,16 @@ const BG_COLOR = '#0a0a0a';
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 8;
 
-export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, onTransformChange, onPrepend, running }: Props) {
+export function GameCanvas({
+  grid,
+  onCellToggle,
+  showGrid,
+  cellSize,
+  transform,
+  onTransformChange,
+  onPrepend,
+  running,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
   const isPanningRef = useRef(false);
@@ -69,27 +90,30 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     transformRef.current = transform;
   }, [transform]);
 
-  const applyTransform = useCallback((t: Transform) => {
-    const { zoom } = t;
-    let { panX, panY } = t;
-    // If pan would reveal world coords < 0, grow the grid leftward/upward and
-    // shift pan back so existing cells don't visually move.
-    // Skip grid expansion during an active pinch — the React state update from
-    // onPrepend causes coordinate misalignment and visual jitter at ~60Hz.
-    // Grid expansion is deferred until the pinch ends.
-    if (!isPinchingRef.current) {
-      const growCols = panX > 0 ? Math.ceil(panX / (zoom * cellSize)) : 0;
-      const growRows = panY > 0 ? Math.ceil(panY / (zoom * cellSize)) : 0;
-      if (growCols > 0 || growRows > 0) {
-        panX -= growCols * cellSize * zoom;
-        panY -= growRows * cellSize * zoom;
-        onPrepend(growCols, growRows);
+  const applyTransform = useCallback(
+    (t: Transform) => {
+      const { zoom } = t;
+      let { panX, panY } = t;
+      // If pan would reveal world coords < 0, grow the grid leftward/upward and
+      // shift pan back so existing cells don't visually move.
+      // Skip grid expansion during an active pinch — the React state update from
+      // onPrepend causes coordinate misalignment and visual jitter at ~60Hz.
+      // Grid expansion is deferred until the pinch ends.
+      if (!isPinchingRef.current) {
+        const growCols = panX > 0 ? Math.ceil(panX / (zoom * cellSize)) : 0;
+        const growRows = panY > 0 ? Math.ceil(panY / (zoom * cellSize)) : 0;
+        if (growCols > 0 || growRows > 0) {
+          panX -= growCols * cellSize * zoom;
+          panY -= growRows * cellSize * zoom;
+          onPrepend(growCols, growRows);
+        }
       }
-    }
-    const adjusted = { zoom, panX, panY };
-    transformRef.current = adjusted;
-    onTransformChange(adjusted);
-  }, [onTransformChange, onPrepend, cellSize]);
+      const adjusted = { zoom, panX, panY };
+      transformRef.current = adjusted;
+      onTransformChange(adjusted);
+    },
+    [onTransformChange, onPrepend, cellSize]
+  );
 
   // Resize canvas to fill viewport
   useEffect(() => {
@@ -174,9 +198,9 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
       // Draw lines across the full visible viewport extent (not just the game
       // grid bounds) so the grid appears infinite — no visible edge anywhere.
       const startCol = Math.floor(-panX / (zoom * cellSize));
-      const endCol   = Math.ceil((w - panX) / (zoom * cellSize));
+      const endCol = Math.ceil((w - panX) / (zoom * cellSize));
       const startRow = Math.floor(-panY / (zoom * cellSize));
-      const endRow   = Math.ceil((h - panY) / (zoom * cellSize));
+      const endRow = Math.ceil((h - panY) / (zoom * cellSize));
       ctx.beginPath();
       for (let c = startCol; c <= endCol; c++) {
         ctx.moveTo(c * cellSize, startRow * cellSize);
@@ -194,7 +218,12 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     // Hover highlight — only when paused and cursor is over a valid cell
     if (!running && hoveredCell) {
       ctx.fillStyle = 'rgba(200, 200, 200, 0.25)';
-      ctx.fillRect(hoveredCell.col * cellSize + 0.5, hoveredCell.row * cellSize + 0.5, cellSize - 1, cellSize - 1);
+      ctx.fillRect(
+        hoveredCell.col * cellSize + 0.5,
+        hoveredCell.row * cellSize + 0.5,
+        cellSize - 1,
+        cellSize - 1
+      );
     }
   }, [grid, showGrid, cellSize, transform, hoveredCell, running]);
 
@@ -291,41 +320,38 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     e.preventDefault();
   }, []);
 
-  const handleTouchStart = useCallback(
-    (e: TouchEvent) => {
-      e.preventDefault();
-      if (e.touches.length === 2) {
-        isPinchingRef.current = true;
-        isTouchDrawingRef.current = false;
-        touchStartRef.current = null;
-        panStartRef.current = null;
-        const t1 = e.touches[0];
-        const t2 = e.touches[1];
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const { zoom, panX, panY } = transformRef.current;
-        pinchRef.current = {
-          startDist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
-          startZoom: zoom,
-          startMidX: (t1.clientX + t2.clientX) / 2 - rect.left,
-          startMidY: (t1.clientY + t2.clientY) / 2 - rect.top,
-          startPanX: panX,
-          startPanY: panY,
-        };
-        return;
-      }
-      // Single finger: record start position and time; do NOT toggle yet.
-      // Intent (tap vs drag-draw) is resolved in touchmove / touchend.
-      const touch = e.touches[0];
-      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-      touchStartTimeRef.current = Date.now();
+  const handleTouchStart = useCallback((e: TouchEvent) => {
+    e.preventDefault();
+    if (e.touches.length === 2) {
+      isPinchingRef.current = true;
       isTouchDrawingRef.current = false;
-      visitedCellsRef.current = new Set();
-      lastCellRef.current = null;
-    },
-    []
-  );
+      touchStartRef.current = null;
+      panStartRef.current = null;
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const { zoom, panX, panY } = transformRef.current;
+      pinchRef.current = {
+        startDist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+        startZoom: zoom,
+        startMidX: (t1.clientX + t2.clientX) / 2 - rect.left,
+        startMidY: (t1.clientY + t2.clientY) / 2 - rect.top,
+        startPanX: panX,
+        startPanY: panY,
+      };
+      return;
+    }
+    // Single finger: record start position and time; do NOT toggle yet.
+    // Intent (tap vs drag-draw) is resolved in touchmove / touchend.
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    touchStartTimeRef.current = Date.now();
+    isTouchDrawingRef.current = false;
+    visitedCellsRef.current = new Set();
+    lastCellRef.current = null;
+  }, []);
 
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
@@ -336,9 +362,10 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
         const canvas = canvasRef.current;
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const { startDist, startZoom, startMidX, startMidY, startPanX, startPanY } = pinchRef.current;
+        const { startDist, startZoom, startMidX, startMidY, startPanX, startPanY } =
+          pinchRef.current;
         const newDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-        const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, startZoom * newDist / startDist));
+        const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, (startZoom * newDist) / startDist));
         const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
         const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
         // Keep world point under initial midpoint fixed, track midpoint movement for pan
@@ -403,42 +430,51 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     [applyTransform, getCellFromCoords, onCellToggle]
   );
 
-  const handleTouchEnd = useCallback((e: TouchEvent) => {
-    if (e.touches.length === 0) {
-      // All fingers lifted
-      const wasPinching = isPinchingRef.current;
-      isPinchingRef.current = false;
-      pinchRef.current = null;
-      if (wasPinching) {
-        // Flush: trigger grid expansion now that the pinch gesture is complete
-        applyTransform(transformRef.current);
-      } else if (touchStartRef.current && !isTouchDrawingRef.current) {
-        // Tap: finger never crossed the draw threshold — toggle the cell.
-        const cell = getCellFromCoords(touchStartRef.current.x, touchStartRef.current.y);
-        if (cell) onCellToggle(cell.col, cell.row);
+  const handleTouchEnd = useCallback(
+    (e: TouchEvent) => {
+      if (e.touches.length === 0) {
+        // All fingers lifted
+        const wasPinching = isPinchingRef.current;
+        isPinchingRef.current = false;
+        pinchRef.current = null;
+        if (wasPinching) {
+          // Flush: trigger grid expansion now that the pinch gesture is complete
+          applyTransform(transformRef.current);
+        } else if (touchStartRef.current && !isTouchDrawingRef.current) {
+          // Tap: finger never crossed the draw threshold — toggle the cell.
+          const cell = getCellFromCoords(touchStartRef.current.x, touchStartRef.current.y);
+          if (cell) onCellToggle(cell.col, cell.row);
+        }
+        touchStartRef.current = null;
+        isTouchDrawingRef.current = false;
+        visitedCellsRef.current = new Set();
+        lastCellRef.current = null;
+      } else if (e.touches.length < 2) {
+        // Dropped from 2→1 finger: end pinch but don't start drawing.
+        isPinchingRef.current = false;
+        pinchRef.current = null;
+        applyTransform(transformRef.current); // flush deferred grid expansion
+        touchStartRef.current = null;
+        isTouchDrawingRef.current = false;
       }
-      touchStartRef.current = null;
-      isTouchDrawingRef.current = false;
-      visitedCellsRef.current = new Set();
-      lastCellRef.current = null;
-    } else if (e.touches.length < 2) {
-      // Dropped from 2→1 finger: end pinch but don't start drawing.
-      isPinchingRef.current = false;
-      pinchRef.current = null;
-      applyTransform(transformRef.current); // flush deferred grid expansion
-      touchStartRef.current = null;
-      isTouchDrawingRef.current = false;
-    }
-  }, [applyTransform, getCellFromCoords, onCellToggle]);
+    },
+    [applyTransform, getCellFromCoords, onCellToggle]
+  );
 
   // Keep stable refs to touch handlers so the addEventListener effect below
   // only runs once (on mount/unmount) while always calling the latest handler.
   const touchStartRef_ = useRef(handleTouchStart);
   const touchMoveRef_ = useRef(handleTouchMove);
   const touchEndRef_ = useRef(handleTouchEnd);
-  useEffect(() => { touchStartRef_.current = handleTouchStart; }, [handleTouchStart]);
-  useEffect(() => { touchMoveRef_.current = handleTouchMove; }, [handleTouchMove]);
-  useEffect(() => { touchEndRef_.current = handleTouchEnd; }, [handleTouchEnd]);
+  useEffect(() => {
+    touchStartRef_.current = handleTouchStart;
+  }, [handleTouchStart]);
+  useEffect(() => {
+    touchMoveRef_.current = handleTouchMove;
+  }, [handleTouchMove]);
+  useEffect(() => {
+    touchEndRef_.current = handleTouchEnd;
+  }, [handleTouchEnd]);
 
   // Register touch listeners as non-passive so e.preventDefault() works.
   // React registers synthetic touch events as passive at the root, which makes
@@ -449,16 +485,16 @@ export function GameCanvas({ grid, onCellToggle, showGrid, cellSize, transform, 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const onStart = (e: TouchEvent) => touchStartRef_.current(e);
-    const onMove  = (e: TouchEvent) => touchMoveRef_.current(e);
-    const onEnd   = (e: TouchEvent) => touchEndRef_.current(e);
-    canvas.addEventListener('touchstart',  onStart, { passive: false });
-    canvas.addEventListener('touchmove',   onMove,  { passive: false });
-    canvas.addEventListener('touchend',    onEnd,   { passive: false });
-    canvas.addEventListener('touchcancel', onEnd,   { passive: false });
+    const onMove = (e: TouchEvent) => touchMoveRef_.current(e);
+    const onEnd = (e: TouchEvent) => touchEndRef_.current(e);
+    canvas.addEventListener('touchstart', onStart, { passive: false });
+    canvas.addEventListener('touchmove', onMove, { passive: false });
+    canvas.addEventListener('touchend', onEnd, { passive: false });
+    canvas.addEventListener('touchcancel', onEnd, { passive: false });
     return () => {
-      canvas.removeEventListener('touchstart',  onStart);
-      canvas.removeEventListener('touchmove',   onMove);
-      canvas.removeEventListener('touchend',    onEnd);
+      canvas.removeEventListener('touchstart', onStart);
+      canvas.removeEventListener('touchmove', onMove);
+      canvas.removeEventListener('touchend', onEnd);
       canvas.removeEventListener('touchcancel', onEnd);
     };
   }, []);

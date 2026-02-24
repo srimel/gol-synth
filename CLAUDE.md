@@ -46,8 +46,8 @@ The app is a full-viewport Conway's Game of Life with FM synth sounds on cell bi
 `verbatimModuleSyntax` is enabled. Any import used only as a type **must** use `import type`:
 
 ```ts
-import type { Grid, StepResult } from "../lib/gol";
-import { createGrid, step } from "../lib/gol";
+import type { Grid, StepResult } from '../lib/gol';
+import { createGrid, step } from '../lib/gol';
 ```
 
 `noUnusedLocals` and `noUnusedParameters` are also on — all declared symbols must be used.

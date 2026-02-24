@@ -1,10 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export function useAnimationLoop(
-  callback: () => void,
-  intervalMs: number,
-  running: boolean
-) {
+export function useAnimationLoop(callback: () => void, intervalMs: number, running: boolean) {
   const callbackRef = useRef(callback);
   const lastTickRef = useRef<number>(0);
   const rafRef = useRef<number | undefined>(undefined);

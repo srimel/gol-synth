@@ -30,7 +30,9 @@ export function useKeyboardShortcuts({
   const heldKeys = useRef(new Set<string>());
   const rafRef = useRef<number | undefined>(undefined);
   const onPanRef = useRef(onPan);
-  useEffect(() => { onPanRef.current = onPan; }, [onPan]);
+  useEffect(() => {
+    onPanRef.current = onPan;
+  }, [onPan]);
 
   // rAF loop — runs only while WASD keys are held
   useEffect(() => {
@@ -112,5 +114,14 @@ export function useKeyboardShortcuts({
         rafRef.current = undefined;
       }
     };
-  }, [onToggleRunning, onSeed, onClear, onMuteToggle, onGridToggle, onLegendToggle, onSpeedChange, speed]);
+  }, [
+    onToggleRunning,
+    onSeed,
+    onClear,
+    onMuteToggle,
+    onGridToggle,
+    onLegendToggle,
+    onSpeedChange,
+    speed,
+  ]);
 }

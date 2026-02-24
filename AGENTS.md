@@ -55,9 +55,9 @@ When triggered, complete ALL steps below. Work is NOT complete until the PR is o
 7. **Hand off** - Provide context for next session
 
 **CRITICAL RULES:**
+
 - Work is NOT complete until the PR is open and the URL is shown to the user
 - NEVER commit directly to `main`
 - NEVER stop before pushing and opening the PR
 - NEVER say "ready to push when you are" - YOU must push and open the PR
 - If push fails, resolve and retry until it succeeds
-

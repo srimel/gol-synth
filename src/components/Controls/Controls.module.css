@@ -28,7 +28,9 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .controls button:hover {
@@ -103,9 +105,15 @@
 
 /* ── Desktop: reorder Speed → Mute → Volume ────────────────────────────────── */
 @media (min-width: 769px) {
-  .speedLabel  { order: 5; }
-  .muteButton  { order: 6; }
-  .volumeLabel { order: 7; }
+  .speedLabel {
+    order: 5;
+  }
+  .muteButton {
+    order: 6;
+  }
+  .volumeLabel {
+    order: 7;
+  }
 }
 
 /* ── Mobile (≤768px) ────────────────────────────────────────────────────────── */
