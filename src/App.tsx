@@ -169,7 +169,7 @@ export default function App() {
         onClear={handleClear}
         onMuteToggle={handleMuteToggle}
       />
-      <Header onAbout={() => setShowAbout(true)} />
+      <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => {}} />
       <span className="fixed bottom-1.5 left-1/2 -translate-x-1/2 text-white/35 font-mono text-[11px] pointer-events-none select-none whitespace-nowrap z-[100]">
         Press ? for keyboard shortcuts
       </span>
