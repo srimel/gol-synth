@@ -101,6 +101,13 @@
   display: none;
 }
 
+/* ── Desktop: reorder Speed → Mute → Volume ────────────────────────────────── */
+@media (min-width: 769px) {
+  .speedLabel  { order: 5; }
+  .muteButton  { order: 6; }
+  .volumeLabel { order: 7; }
+}
+
 /* ── Mobile (≤768px) ────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .controls {

@@ -81,7 +81,7 @@ export function Controls({
 
       {/* Sliders: inline on desktop; floating panel above bar on mobile */}
       <div className={`${styles.slidersPanel}${expanded ? ` ${styles.slidersOpen}` : ''}`}>
-        <label className={styles.label}>
+        <label className={`${styles.label} ${styles.speedLabel}`}>
           <span>Speed</span>
           <input
             type="range"
@@ -95,7 +95,7 @@ export function Controls({
           <span className={styles.value}>{speed}/s</span>
         </label>
 
-        <label className={styles.label}>
+        <label className={`${styles.label} ${styles.volumeLabel}`}>
           <span>Vol</span>
           <input
             type="range"
