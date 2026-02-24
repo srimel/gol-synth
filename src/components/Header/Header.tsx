@@ -1,17 +1,27 @@
 interface Props {
   onAbout: () => void;
+  onMenuOpen: () => void;
 }
 
-export function Header({ onAbout }: Props) {
+export function Header({ onAbout, onMenuOpen }: Props) {
   return (
-    <div className="fixed top-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 bg-[rgba(8,8,8,0.88)] border border-primary/20 rounded-[10px] px-[18px] py-2.5 backdrop-blur-[10px] font-mono text-[13px] select-none z-[100] whitespace-nowrap">
-      <span className="text-primary font-bold text-[14px]">Game of Synth</span>
-      <button
-        className="bg-transparent border-none text-neutral-content font-mono text-[13px] cursor-pointer p-0 transition-colors duration-[120ms] hover:text-primary"
-        onClick={onAbout}
-      >
-        About
-      </button>
+    <div className="navbar fixed top-0 left-0 right-0 bg-base-100 z-[100] select-none font-mono min-h-[3rem] px-2">
+      <div className="navbar-start">
+        <button className="btn btn-ghost btn-square" onClick={onMenuOpen} aria-label="Open menu">
+          ☰
+        </button>
+      </div>
+      <div className="navbar-center">
+        <span className="text-primary font-bold text-[14px]">Game of Synth</span>
+      </div>
+      <div className="navbar-end">
+        <button
+          className="btn btn-ghost btn-sm font-mono text-neutral-content hover:text-primary"
+          onClick={onAbout}
+        >
+          About
+        </button>
+      </div>
     </div>
   );
 }

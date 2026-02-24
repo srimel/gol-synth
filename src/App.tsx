@@ -14,7 +14,6 @@ type Transform = { zoom: number; panX: number; panY: number };
 
 const DEFAULT_SPEED = 5; // ticks per second
 
-
 export default function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
@@ -58,11 +57,7 @@ export default function App() {
 
   const gridCols = grid[0]?.length ?? 0;
   const gridRows = grid.length;
-  const {
-    initialize,
-    playEvents,
-    setMuted: setEngineMuted,
-  } = useAudioEngine(gridCols, gridRows);
+  const { initialize, playEvents, setMuted: setEngineMuted } = useAudioEngine(gridCols, gridRows);
 
   const handlePan = useCallback(
     (dx: number, dy: number) => {
@@ -169,7 +164,7 @@ export default function App() {
         onClear={handleClear}
         onMuteToggle={handleMuteToggle}
       />
-      <Header onAbout={() => setShowAbout(true)} />
+      <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => {}} />
       <span className="fixed bottom-1.5 left-1/2 -translate-x-1/2 text-white/35 font-mono text-[11px] pointer-events-none select-none whitespace-nowrap z-[100]">
         Press ? for keyboard shortcuts
       </span>
