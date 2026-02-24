@@ -58,28 +58,34 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className={styles.heading}>Interesting Patterns</h2>
+            <h2 className={styles.heading}>Complexity &amp; Computation</h2>
             <p>
-              Simple starting configurations produce wildly different behavior.{' '}
-              <strong>Still lifes</strong> like the Block and Beehive never change.{' '}
-              <strong>Oscillators</strong>
-              like the Blinker and Pulsar cycle through a fixed sequence of states.{' '}
-              <strong>Spaceships</strong> translate across the grid — the Glider, a five-cell
-              diagonal traveler, is perhaps the most recognized symbol in all of computing. More
-              complex structures like the Gosper Glider Gun emit an endless stream of Gliders. The
-              variety of behavior is essentially unbounded.
+              The Game of Life is Turing complete: any computation a computer can perform can, in
+              principle, be encoded as a starting grid configuration. This was demonstrated by
+              constructing logic gates and memory out of gliders and other patterns, eventually
+              assembling a working universal computer within the grid itself.
+            </p>
+            <p>
+              Stephen Wolfram's classification of cellular automata places the Game of Life in{' '}
+              <strong>Class IV</strong> — systems that sit at the boundary between order and chaos,
+              producing localized structures that interact in complex, long-lasting ways. This "edge
+              of chaos" is where non-trivial computation tends to emerge.
+            </p>
+            <p>
+              A direct consequence of Turing completeness is undecidability: there is no general
+              algorithm that can determine, from an arbitrary starting configuration, whether a
+              population will eventually die out, stabilize, or grow forever. The question is
+              equivalent to the halting problem.
             </p>
           </section>
 
           <section>
             <h2 className={styles.heading}>Why It Matters</h2>
             <p>
-              Conway's Game of Life is Turing complete — any computation that can be performed by a
-              computer can, in principle, be encoded in its grid. It has influenced ideas in
-              artificial life, complexity theory, and philosophy of emergence: the notion that rich,
-              seemingly purposeful behavior can arise from the blind application of a handful of
-              local rules. Conway himself was reportedly surprised by the depth his simple system
-              turned out to have.
+              The Game of Life has influenced ideas in artificial life, philosophy of mind, and the
+              study of complex systems — the notion that rich, seemingly purposeful behavior can
+              arise from the blind application of a handful of local rules. Conway himself was
+              reportedly surprised by the depth his simple system turned out to have.
             </p>
           </section>
 
@@ -103,7 +109,7 @@ export function AboutModal({ onClose }: Props) {
             <p>
               Birth voices sweep upward in pitch and use a bright, metallic timbre. Death voices
               sweep downward and are filtered darker. Up to 8 simultaneous voices are mixed each
-              tick, run through a limiter to keep the output clean.
+              tick and run through a limiter to keep the output clean.
             </p>
           </section>
 
