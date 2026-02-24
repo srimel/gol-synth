@@ -32,10 +32,10 @@ export function AboutModal({ onClose }: Props) {
               What is Conway&apos;s Game of Life?
             </h2>
             <p className="text-neutral-content leading-relaxed mb-2">
-              Conway&apos;s Game of Life is a zero-player cellular automaton devised by mathematician
-              John Conway in 1970. It takes place on an infinite grid of square cells, each of which
-              is either alive or dead. From an initial configuration, the grid evolves through
-              discrete generations entirely on its own — no further input required.
+              Conway&apos;s Game of Life is a zero-player cellular automaton devised by
+              mathematician John Conway in 1970. It takes place on an infinite grid of square cells,
+              each of which is either alive or dead. From an initial configuration, the grid evolves
+              through discrete generations entirely on its own — no further input required.
             </p>
           </section>
 
@@ -119,8 +119,8 @@ export function AboutModal({ onClose }: Props) {
                 MIDI 36 (C2, ~65 Hz), right edge to MIDI 84 (C6, ~1047 Hz).
               </li>
               <li>
-                <strong className="text-base-content">Row → filter cutoff</strong> — top of the
-                grid is dark and muted (~300 Hz), bottom is bright and open (~9000 Hz).
+                <strong className="text-base-content">Row → filter cutoff</strong> — top of the grid
+                is dark and muted (~300 Hz), bottom is bright and open (~9000 Hz).
               </li>
             </ul>
             <p className="text-neutral-content leading-relaxed">
