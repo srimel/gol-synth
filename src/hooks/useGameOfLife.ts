@@ -5,6 +5,8 @@ import { createGrid, seedGrid, step } from '../lib/gol';
 export function useGameOfLife(initialCols: number, initialRows: number) {
   const [grid, setGrid] = useState<Grid>(() => createGrid(initialCols, initialRows));
   const gridRef = useRef(grid);
+  // Snapshot of the last seeded grid — reset() restores to this state
+  const seedSnapshotRef = useRef<Grid>(grid);
 
   // Update ref when grid changes
   useEffect(() => {
@@ -18,7 +20,15 @@ export function useGameOfLife(initialCols: number, initialRows: number) {
   }, []);
 
   const seed = useCallback(() => {
-    setGrid((prev) => seedGrid(prev[0]?.length ?? 1, prev.length));
+    setGrid((prev) => {
+      const next = seedGrid(prev[0]?.length ?? 1, prev.length);
+      seedSnapshotRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const reset = useCallback(() => {
+    setGrid(seedSnapshotRef.current.map((r) => [...r]));
   }, []);
 
   const clear = useCallback(() => {
@@ -70,5 +80,5 @@ export function useGameOfLife(initialCols: number, initialRows: number) {
     });
   }, []);
 
-  return { grid, tick, seed, clear, toggleCell, prependCells, expandGrid };
+  return { grid, tick, seed, reset, clear, toggleCell, prependCells, expandGrid };
 }

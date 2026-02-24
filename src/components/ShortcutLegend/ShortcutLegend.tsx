@@ -7,7 +7,7 @@ interface Props {
 
 const SHORTCUTS = [
   { key: 'Space', label: 'Play / Pause' },
-  { key: 'R', label: 'Random seed' },
+  { key: 'R', label: 'Reset to gen 0' },
   { key: 'C', label: 'Clear' },
   { key: 'M', label: 'Mute / Unmute' },
   { key: 'G', label: 'Toggle grid' },

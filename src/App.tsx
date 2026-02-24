@@ -26,7 +26,7 @@ export default function App() {
   const [transform, setTransform] = useState<Transform>({ zoom: 1, panX: 0, panY: 0 });
   const transformRef = useRef<Transform>({ zoom: 1, panX: 0, panY: 0 });
 
-  const { grid, tick, seed, clear, toggleCell, prependCells, expandGrid } = useGameOfLife(
+  const { grid, tick, seed, reset, clear, toggleCell, prependCells, expandGrid } = useGameOfLife(
     Math.ceil(window.innerWidth / CELL_SIZE),
     Math.ceil(window.innerHeight / CELL_SIZE),
   );
@@ -112,11 +112,13 @@ export default function App() {
 
   const handleSeed = useCallback(() => { setGeneration(0); seed(); }, [seed]);
   const handleClear = useCallback(() => { setGeneration(0); clear(); }, [clear]);
+  const handleReset = useCallback(() => { setRunning(false); setGeneration(0); reset(); }, [reset]);
 
   useKeyboardShortcuts({
     onToggleRunning: handleToggleRunning,
     onSeed: handleSeed,
     onClear: handleClear,
+    onReset: handleReset,
     onMuteToggle: handleMuteToggle,
     onGridToggle: handleGridToggle,
     onLegendToggle: handleLegendToggle,
@@ -146,6 +148,7 @@ export default function App() {
         onToggleRunning={handleToggleRunning}
         onSeed={handleSeed}
         onClear={handleClear}
+        onReset={handleReset}
         onSpeedChange={setSpeed}
         onVolumeChange={handleVolumeChange}
         onMuteToggle={handleMuteToggle}

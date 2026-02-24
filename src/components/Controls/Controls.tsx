@@ -11,6 +11,7 @@ interface Props {
   onToggleRunning: () => void;
   onSeed: () => void;
   onClear: () => void;
+  onReset: () => void;
   onSpeedChange: (speed: number) => void;
   onVolumeChange: (volume: number) => void;
   onMuteToggle: () => void;
@@ -26,6 +27,7 @@ export function Controls({
   onToggleRunning,
   onSeed,
   onClear,
+  onReset,
   onSpeedChange,
   onVolumeChange,
   onMuteToggle,
@@ -54,7 +56,10 @@ export function Controls({
         </button>
       </Tooltip>
 
-      <Tooltip label="Random" shortcut="R">
+      <Tooltip label="Reset to gen 0" shortcut="R">
+        <button onClick={onReset}>Reset</button>
+      </Tooltip>
+      <Tooltip label="Random" >
         <button onClick={onSeed}>Random</button>
       </Tooltip>
       <Tooltip label="Clear" shortcut="C">
