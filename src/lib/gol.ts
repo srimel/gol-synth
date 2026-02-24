@@ -46,9 +46,14 @@ export function step(grid: Grid): StepResult {
 
       // Inline neighbor count — avoids function call overhead per cell
       const neighbors =
-        +rowPrev[cn] + +rowPrev[c] + +rowPrev[cp] +
-        +rowCur[cn]               + +rowCur[cp] +
-        +rowNext[cn] + +rowNext[c] + +rowNext[cp];
+        +rowPrev[cn] +
+        +rowPrev[c] +
+        +rowPrev[cp] +
+        +rowCur[cn] +
+        +rowCur[cp] +
+        +rowNext[cn] +
+        +rowNext[c] +
+        +rowNext[cp];
 
       const alive = rowCur[c];
       if (alive && (neighbors === 2 || neighbors === 3)) {

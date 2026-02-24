@@ -30,13 +30,17 @@ export function ShortcutLegend({ onClose }: Props) {
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <span>Keyboard Shortcuts</span>
-          <button className={styles.close} onClick={onClose}>✕</button>
+          <button className={styles.close} onClick={onClose}>
+            ✕
+          </button>
         </div>
         <table className={styles.table}>
           <tbody>
             {SHORTCUTS.map(({ key, label }) => (
               <tr key={key}>
-                <td><kbd className={styles.kbd}>{key}</kbd></td>
+                <td>
+                  <kbd className={styles.kbd}>{key}</kbd>
+                </td>
                 <td className={styles.desc}>{label}</td>
               </tr>
             ))}

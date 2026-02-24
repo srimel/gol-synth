@@ -62,10 +62,7 @@ export function Controls({
       </Tooltip>
 
       <Tooltip label={showGrid ? 'Hide grid' : 'Show grid'} shortcut="G">
-        <button
-          className={showGrid ? styles.activeButton : ''}
-          onClick={onGridToggle}
-        >
+        <button className={showGrid ? styles.activeButton : ''} onClick={onGridToggle}>
           Grid
         </button>
       </Tooltip>

@@ -40,11 +40,12 @@ export function useGameOfLife(initialCols: number, initialRows: number) {
     setGrid((prev) => {
       const currentCols = prev[0]?.length ?? 0;
       const newCols = currentCols + leftCols;
-      const withCols = leftCols > 0
-        ? prev.map((row) => [...Array<boolean>(leftCols).fill(false), ...row])
-        : prev;
+      const withCols =
+        leftCols > 0 ? prev.map((row) => [...Array<boolean>(leftCols).fill(false), ...row]) : prev;
       if (topRows > 0) {
-        const emptyRows = Array.from({ length: topRows }, () => Array<boolean>(newCols).fill(false));
+        const emptyRows = Array.from({ length: topRows }, () =>
+          Array<boolean>(newCols).fill(false)
+        );
         return [...emptyRows, ...withCols];
       }
       return withCols;
@@ -61,7 +62,9 @@ export function useGameOfLife(initialCols: number, initialRows: number) {
       const expandedCols = Math.max(newCols, currentCols);
       const expandedRows = Math.max(newRows, currentRows);
       const expanded = prev.map((row) =>
-        expandedCols > currentCols ? [...row, ...Array<boolean>(expandedCols - currentCols).fill(false)] : row
+        expandedCols > currentCols
+          ? [...row, ...Array<boolean>(expandedCols - currentCols).fill(false)]
+          : row
       );
       while (expanded.length < expandedRows) {
         expanded.push(Array<boolean>(expandedCols).fill(false));

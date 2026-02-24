@@ -30,17 +30,20 @@ export default function App() {
 
   const { grid, tick, seed, clear, toggleCell, prependCells, expandGrid } = useGameOfLife(
     Math.ceil(window.innerWidth / CELL_SIZE),
-    Math.ceil(window.innerHeight / CELL_SIZE),
+    Math.ceil(window.innerHeight / CELL_SIZE)
   );
 
-  const applyTransform = useCallback((t: Transform) => {
-    transformRef.current = t;
-    setTransform(t);
-    const { zoom, panX, panY } = t;
-    const neededCols = Math.ceil((window.innerWidth - panX) / (zoom * CELL_SIZE));
-    const neededRows = Math.ceil((window.innerHeight - panY) / (zoom * CELL_SIZE));
-    expandGrid(neededCols, neededRows);
-  }, [expandGrid]);
+  const applyTransform = useCallback(
+    (t: Transform) => {
+      transformRef.current = t;
+      setTransform(t);
+      const { zoom, panX, panY } = t;
+      const neededCols = Math.ceil((window.innerWidth - panX) / (zoom * CELL_SIZE));
+      const neededRows = Math.ceil((window.innerHeight - panY) / (zoom * CELL_SIZE));
+      expandGrid(neededCols, neededRows);
+    },
+    [expandGrid]
+  );
 
   // Expand grid to fill viewport on window resize
   useEffect(() => {
@@ -63,33 +66,47 @@ export default function App() {
 
   const gridCols = grid[0]?.length ?? 0;
   const gridRows = grid.length;
-  const { initialize, playEvents, setVolume: setEngineVolume, setMuted: setEngineMuted } = useAudioEngine(gridCols, gridRows);
+  const {
+    initialize,
+    playEvents,
+    setVolume: setEngineVolume,
+    setMuted: setEngineMuted,
+  } = useAudioEngine(gridCols, gridRows);
 
-  const handlePan = useCallback((dx: number, dy: number) => {
-    const { zoom, panX: curPanX, panY: curPanY } = transformRef.current;
-    let panX = curPanX + dx;
-    let panY = curPanY + dy;
-    // Same prepend logic as GameCanvas.applyTransform so WASD pan also grows
-    // the grid when it would reveal negative world coords.
-    const growCols = panX > 0 ? Math.ceil(panX / (zoom * CELL_SIZE)) : 0;
-    const growRows = panY > 0 ? Math.ceil(panY / (zoom * CELL_SIZE)) : 0;
-    if (growCols > 0 || growRows > 0) {
-      panX -= growCols * CELL_SIZE * zoom;
-      panY -= growRows * CELL_SIZE * zoom;
-      prependCells(growCols, growRows);
-    }
-    applyTransform({ zoom, panX, panY });
-  }, [applyTransform, prependCells]);
+  const handlePan = useCallback(
+    (dx: number, dy: number) => {
+      const { zoom, panX: curPanX, panY: curPanY } = transformRef.current;
+      let panX = curPanX + dx;
+      let panY = curPanY + dy;
+      // Same prepend logic as GameCanvas.applyTransform so WASD pan also grows
+      // the grid when it would reveal negative world coords.
+      const growCols = panX > 0 ? Math.ceil(panX / (zoom * CELL_SIZE)) : 0;
+      const growRows = panY > 0 ? Math.ceil(panY / (zoom * CELL_SIZE)) : 0;
+      if (growCols > 0 || growRows > 0) {
+        panX -= growCols * CELL_SIZE * zoom;
+        panY -= growRows * CELL_SIZE * zoom;
+        prependCells(growCols, growRows);
+      }
+      applyTransform({ zoom, panX, panY });
+    },
+    [applyTransform, prependCells]
+  );
 
   // Called by GameCanvas when it prepends cells leftward/upward.
-  const handlePrepend = useCallback((leftCols: number, topRows: number) => {
-    prependCells(leftCols, topRows);
-  }, [prependCells]);
+  const handlePrepend = useCallback(
+    (leftCols: number, topRows: number) => {
+      prependCells(leftCols, topRows);
+    },
+    [prependCells]
+  );
 
-  const handleVolumeChange = useCallback((v: number) => {
-    setVolume(v);
-    setEngineVolume(volumeToDb(v));
-  }, [setEngineVolume]);
+  const handleVolumeChange = useCallback(
+    (v: number) => {
+      setVolume(v);
+      setEngineVolume(volumeToDb(v));
+    },
+    [setEngineVolume]
+  );
 
   const handleMuteToggle = useCallback(() => {
     setMuted((m) => {
@@ -113,8 +130,14 @@ export default function App() {
     setRunning((r) => !r);
   }, [initialize]);
 
-  const handleSeed = useCallback(() => { setGeneration(0); seed(); }, [seed]);
-  const handleClear = useCallback(() => { setGeneration(0); clear(); }, [clear]);
+  const handleSeed = useCallback(() => {
+    setGeneration(0);
+    seed();
+  }, [seed]);
+  const handleClear = useCallback(() => {
+    setGeneration(0);
+    clear();
+  }, [clear]);
 
   useKeyboardShortcuts({
     onToggleRunning: handleToggleRunning,
@@ -128,17 +151,30 @@ export default function App() {
     speed,
   });
 
-  useAnimationLoop(() => {
-    const { births, deaths } = tick();
-    setGeneration((g) => g + 1);
-    if (births.length > 0 || deaths.length > 0) {
-      playEvents(births, deaths);
-    }
-  }, intervalMs, running);
+  useAnimationLoop(
+    () => {
+      const { births, deaths } = tick();
+      setGeneration((g) => g + 1);
+      if (births.length > 0 || deaths.length > 0) {
+        playEvents(births, deaths);
+      }
+    },
+    intervalMs,
+    running
+  );
 
   return (
     <div className={styles.app}>
-      <GameCanvas grid={grid} onCellToggle={toggleCell} showGrid={showGrid} cellSize={CELL_SIZE} transform={transform} onTransformChange={applyTransform} onPrepend={handlePrepend} running={running} />
+      <GameCanvas
+        grid={grid}
+        onCellToggle={toggleCell}
+        showGrid={showGrid}
+        cellSize={CELL_SIZE}
+        transform={transform}
+        onTransformChange={applyTransform}
+        onPrepend={handlePrepend}
+        running={running}
+      />
       <span className={styles.genCounter}>Gen: {generation}</span>
       <Controls
         running={running}
