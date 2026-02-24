@@ -3,6 +3,7 @@ import { GameCanvas } from './components/GameCanvas/GameCanvas';
 import { Controls } from './components/Controls/Controls';
 import { ShortcutLegend } from './components/ShortcutLegend/ShortcutLegend';
 import { AboutModal } from './components/AboutModal/AboutModal';
+import { Header } from './components/Header/Header';
 import { useGameOfLife } from './hooks/useGameOfLife';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
@@ -153,10 +154,8 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
         onGridToggle={handleGridToggle}
       />
-      <span className={styles.shortcutHint}>
-        Press ? for shortcuts&nbsp;·&nbsp;
-        <button className={styles.aboutLink} onClick={() => setShowAbout(true)}>About</button>
-      </span>
+      <Header onAbout={() => setShowAbout(true)} />
+      <span className={styles.shortcutHint}>Press ? for keyboard shortcuts</span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
     </div>

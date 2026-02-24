@@ -22,18 +22,6 @@
 
 
 
-.aboutLink {
-  background: none;
-  border: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  padding: 0;
-  pointer-events: all;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .genCounter {
   position: fixed;
   top: 16px;
