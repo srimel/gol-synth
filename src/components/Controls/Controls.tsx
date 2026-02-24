@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Tooltip } from '../Tooltip/Tooltip';
 import styles from './Controls.module.css';
 
@@ -32,47 +32,38 @@ export function Controls({
   onGridToggle,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Collapse sliders panel when clicking outside the controls
+  useEffect(() => {
+    if (!expanded) return;
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [expanded]);
 
   return (
-    <div className={`${styles.controls}${expanded ? ` ${styles.expanded}` : ''}`}>
+    <div ref={containerRef} className={styles.controls}>
       <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">
         <button className={styles.playButton} onClick={onToggleRunning}>
           {running ? '⏸' : '▶'}
         </button>
       </Tooltip>
 
-      <button
-        className={styles.menuToggle}
-        onClick={() => setExpanded((v) => !v)}
-        aria-label={expanded ? 'Collapse controls' : 'Expand controls'}
-      >
-        {expanded ? '✕' : '☰'}
-      </button>
-
       <Tooltip label="Random" shortcut="R">
-        <button className={styles.mobileHidden} onClick={onSeed}>Random</button>
+        <button onClick={onSeed}>Random</button>
       </Tooltip>
       <Tooltip label="Clear" shortcut="C">
-        <button className={styles.mobileHidden} onClick={onClear}>Clear</button>
+        <button onClick={onClear}>Clear</button>
       </Tooltip>
-
-      <label className={`${styles.label} ${styles.mobileHidden}`}>
-        <span>Speed</span>
-        <input
-          type="range"
-          min={1}
-          max={20}
-          step={1}
-          value={speed}
-          onChange={(e) => onSpeedChange(Number(e.target.value))}
-          title={`${speed} ticks/s`}
-        />
-        <span className={styles.value}>{speed}/s</span>
-      </label>
 
       <Tooltip label={showGrid ? 'Hide grid' : 'Show grid'} shortcut="G">
         <button
-          className={`${showGrid ? styles.activeButton : ''} ${styles.mobileHidden}`}
+          className={showGrid ? styles.activeButton : ''}
           onClick={onGridToggle}
         >
           Grid
@@ -81,27 +72,53 @@ export function Controls({
 
       <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
         <button
-          className={`${muted ? styles.mutedButton : ''} ${styles.mobileHidden}`}
+          className={`${styles.muteButton}${muted ? ` ${styles.mutedButton}` : ''}`}
           onClick={onMuteToggle}
         >
           {muted ? '🔇' : '🔊'}
         </button>
       </Tooltip>
 
-      <label className={`${styles.label} ${styles.mobileHidden}`}>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={volume}
-          disabled={muted}
-          onChange={(e) => onVolumeChange(Number(e.target.value))}
-          title={`Volume ${volume}%`}
-        />
-        <span className={styles.value}>{volume}%</span>
-      </label>
+      {/* Sliders: inline on desktop; floating panel above bar on mobile */}
+      <div className={`${styles.slidersPanel}${expanded ? ` ${styles.slidersOpen}` : ''}`}>
+        <label className={styles.label}>
+          <span>Speed</span>
+          <input
+            type="range"
+            min={1}
+            max={20}
+            step={1}
+            value={speed}
+            onChange={(e) => onSpeedChange(Number(e.target.value))}
+            title={`${speed} ticks/s`}
+          />
+          <span className={styles.value}>{speed}/s</span>
+        </label>
 
+        <label className={styles.label}>
+          <span>Vol</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={volume}
+            disabled={muted}
+            onChange={(e) => onVolumeChange(Number(e.target.value))}
+            title={`Volume ${volume}%`}
+          />
+          <span className={styles.value}>{volume}%</span>
+        </label>
+      </div>
+
+      {/* Hamburger — mobile only, toggles sliders panel */}
+      <button
+        className={`${styles.menuToggle}${expanded ? ` ${styles.activeButton}` : ''}`}
+        onClick={() => setExpanded((v) => !v)}
+        aria-label={expanded ? 'Collapse sliders' : 'Expand sliders'}
+      >
+        ☰
+      </button>
     </div>
   );
 }
