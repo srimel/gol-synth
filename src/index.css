@@ -3,6 +3,11 @@
   themes: dark;
 }
 
+[data-theme='dark'] {
+  --color-primary: #00ff88;
+  --color-primary-content: #001a0d;
+}
+
 body {
   overflow: hidden;
 }
