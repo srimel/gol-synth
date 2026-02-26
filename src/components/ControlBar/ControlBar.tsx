@@ -106,7 +106,10 @@ export function ControlBar({
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
       <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-100/90 border border-primary/20 rounded-box backdrop-blur-[10px] text-neutral-content font-mono select-none z-[100]">
         <ul className="menu menu-horizontal">
-          <li className="tooltip tooltip-top font-mono" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
+          <li
+            className="tooltip tooltip-top font-mono"
+            data-tip={`${running ? 'Pause' : 'Play'} [Space]`}
+          >
             <button className={`${btnBase} text-base min-w-[38px]`} onClick={onToggleRunning}>
               {running ? '⏸' : '▶'}
             </button>
@@ -121,7 +124,10 @@ export function ControlBar({
               Clear
             </button>
           </li>
-          <li className="tooltip tooltip-top font-mono" data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}>
+          <li
+            className="tooltip tooltip-top font-mono"
+            data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}
+          >
             <button className={muted ? btnMuted : btnBase} onClick={onMuteToggle}>
               {muted ? '🔇' : '🔊'}
             </button>

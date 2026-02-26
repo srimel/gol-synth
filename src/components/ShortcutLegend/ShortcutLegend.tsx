@@ -41,9 +41,7 @@ export function ShortcutLegend({ onClose }: Props) {
             {SHORTCUTS.map(({ key, label }) => (
               <tr key={key} className="[&:not(:first-child)>td]:pt-2">
                 <td>
-                  <kbd className="kbd kbd-sm text-primary font-mono">
-                    {key}
-                  </kbd>
+                  <kbd className="kbd kbd-sm text-primary font-mono">{key}</kbd>
                 </td>
                 <td className="pl-4 text-neutral-content text-sm">{label}</td>
               </tr>
