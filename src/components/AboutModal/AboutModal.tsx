@@ -16,10 +16,7 @@ export function AboutModal({ onClose }: Props) {
   return (
     <dialog open className="modal z-[300] pt-20 pb-24">
       <div className="modal-box max-w-3xl max-h-full overflow-y-auto">
-        <button
-          className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-          onClick={onClose}
-        >
+        <button className="btn btn-circle btn-ghost absolute right-2 top-2" onClick={onClose}>
           ✕
         </button>
         <h3 className="text-lg font-bold mb-4">About Game of Synth</h3>
