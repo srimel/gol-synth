@@ -124,8 +124,8 @@ export function AboutModal({ onClose }: Props) {
           </a>
         </div>
       </div>
-      <form method="dialog" className="modal-backdrop">
-        <button onClick={onClose}>close</button>
+      <form method="dialog" className="modal-backdrop" onClick={onClose}>
+        <button>close</button>
       </form>
     </dialog>
   );
