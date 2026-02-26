@@ -105,7 +105,7 @@ export function ControlBar({
         <ul className="menu menu-horizontal">
           <li className="tooltip tooltip-top" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
             <button className="btn btn-sm btn-primary" onClick={onToggleRunning}>
-              {running ? '⏸' : '▶'}
+              {running ? <PauseIcon /> : <PlayIcon />}
             </button>
           </li>
           <li className="tooltip tooltip-top" data-tip="Random [R]">
