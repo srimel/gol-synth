@@ -19,7 +19,7 @@ export function Header({ onAbout, onMenuOpen }: Props) {
         <span className="text-primary font-bold text-xl">Game of Synth</span>
       </div>
       <div className="navbar-end">
-        <button className="btn btn-ghost btn-lg" onClick={onAbout}>
+        <button className="btn btn-ghost" onClick={onAbout}>
           About
         </button>
       </div>
