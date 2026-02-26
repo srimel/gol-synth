@@ -4,6 +4,7 @@ import { ControlBar } from './components/ControlBar/ControlBar';
 import { ShortcutLegend } from './components/ShortcutLegend/ShortcutLegend';
 import { AboutModal } from './components/AboutModal/AboutModal';
 import { Header } from './components/Header/Header';
+import { Sidebar } from './components/Sidebar/Sidebar';
 import { useGameOfLife } from './hooks/useGameOfLife';
 import { useAudioEngine } from './hooks/useAudioEngine';
 import { useAnimationLoop } from './hooks/useAnimationLoop';
@@ -51,13 +52,28 @@ export default function App() {
 
   const [generation, setGeneration] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [volume, setVolumeState] = useState(-10);
   const [showGrid, setShowGrid] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 768);
 
   const gridCols = grid[0]?.length ?? 0;
   const gridRows = grid.length;
-  const { initialize, playEvents, setMuted: setEngineMuted } = useAudioEngine(gridCols, gridRows);
+  const {
+    initialize,
+    playEvents,
+    setMuted: setEngineMuted,
+    setVolume: setEngineVolume,
+  } = useAudioEngine(gridCols, gridRows);
+
+  const handleVolumeChange = useCallback(
+    (db: number) => {
+      setVolumeState(db);
+      setEngineVolume(db);
+    },
+    [setEngineVolume]
+  );
 
   const handlePan = useCallback(
     (dx: number, dy: number) => {
@@ -142,34 +158,49 @@ export default function App() {
   );
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-base-100">
-      <GameCanvas
-        grid={grid}
-        onCellToggle={toggleCell}
-        showGrid={showGrid}
-        cellSize={CELL_SIZE}
-        transform={transform}
-        onTransformChange={applyTransform}
-        onPrepend={handlePrepend}
-        running={running}
+    <div className="drawer">
+      <input
+        id="app-drawer"
+        type="checkbox"
+        className="drawer-toggle"
+        readOnly
+        checked={drawerOpen}
       />
-      <span className="fixed top-4 left-4 text-base-content text-xs pointer-events-none select-none z-[100]">
-        Gen: {generation}
-      </span>
-      <ControlBar
-        running={running}
-        muted={muted}
-        onToggleRunning={handleToggleRunning}
-        onSeed={handleSeed}
-        onClear={handleClear}
-        onMuteToggle={handleMuteToggle}
+      <div className="drawer-content relative w-screen h-screen overflow-hidden bg-base-100">
+        <GameCanvas
+          grid={grid}
+          onCellToggle={toggleCell}
+          showGrid={showGrid}
+          cellSize={CELL_SIZE}
+          transform={transform}
+          onTransformChange={applyTransform}
+          onPrepend={handlePrepend}
+          running={running}
+        />
+        <span className="fixed top-4 left-4 text-base-content text-xs pointer-events-none select-none z-[100]">
+          Gen: {generation}
+        </span>
+        <ControlBar
+          running={running}
+          muted={muted}
+          onToggleRunning={handleToggleRunning}
+          onSeed={handleSeed}
+          onClear={handleClear}
+          onMuteToggle={handleMuteToggle}
+        />
+        <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => setDrawerOpen((o) => !o)} />
+        <span className="hidden md:block fixed bottom-3 left-1/2 -translate-x-1/2 text-base-content/50 text-sm pointer-events-none select-none whitespace-nowrap z-[100]">
+          Press ? for keyboard shortcuts
+        </span>
+        {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
+        {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+      </div>
+      <Sidebar
+        speed={speed}
+        onSpeedChange={setSpeed}
+        volume={volume}
+        onVolumeChange={handleVolumeChange}
       />
-      <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => {}} />
-      <span className="hidden md:block fixed bottom-3 left-1/2 -translate-x-1/2 text-base-content/50 text-sm pointer-events-none select-none whitespace-nowrap z-[100]">
-        Press ? for keyboard shortcuts
-      </span>
-      {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
-      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
     </div>
   );
 }
