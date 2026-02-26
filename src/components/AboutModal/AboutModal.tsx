@@ -14,8 +14,8 @@ export function AboutModal({ onClose }: Props) {
   }, [onClose]);
 
   return (
-    <dialog open className="modal z-[300] pt-20 pb-24">
-      <div className="modal-box max-w-3xl max-h-full overflow-y-auto">
+    <dialog open className="modal z-[300] pt-20 pb-36">
+      <div className="modal-box max-w-4xl max-h-full overflow-y-auto">
         <button className="btn btn-circle btn-ghost absolute right-2 top-2" onClick={onClose}>
           ✕
         </button>
