@@ -15,8 +15,8 @@ export function AboutModal({ onClose }: Props) {
 
   return (
     <dialog open className="modal z-[300] p-4">
-      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px] w-full max-w-[560px] max-h-[80vh] flex flex-col p-0 rounded-[10px]">
-        <div className="flex items-center justify-between px-6 pt-5 pb-4 text-primary text-[14px] border-b border-primary/[0.12] shrink-0">
+      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px] w-full max-w-[560px] max-h-[80vh] flex flex-col rounded-box">
+        <div className="flex items-center justify-between mb-4 text-primary text-sm border-b border-primary/[0.12] pb-4 shrink-0">
           <span>About Game of Synth</span>
           <button
             className="btn btn-ghost btn-sm btn-circle text-neutral-content hover:text-base-content"
@@ -26,9 +26,9 @@ export function AboutModal({ onClose }: Props) {
           </button>
         </div>
 
-        <div className="overflow-y-auto px-6 py-5 flex flex-col gap-5 text-[13px]">
+        <div className="overflow-y-auto flex flex-col gap-5 text-sm">
           <section>
-            <h2 className="text-primary font-bold text-[13px] mb-2 tracking-[0.03em]">
+            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
               What is Conway&apos;s Game of Life?
             </h2>
             <p className="text-neutral-content leading-relaxed mb-2">
@@ -40,7 +40,7 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-[13px] mb-2 tracking-[0.03em]">The Rules</h2>
+            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">The Rules</h2>
             <p className="text-neutral-content leading-relaxed mb-2">
               Every generation, each cell is updated simultaneously according to four rules:
             </p>
@@ -68,7 +68,7 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-[13px] mb-2 tracking-[0.03em]">
+            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
               Complexity &amp; Computation
             </h2>
             <p className="text-neutral-content leading-relaxed mb-2">
@@ -93,7 +93,7 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-[13px] mb-2 tracking-[0.03em]">
+            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
               Why It Matters
             </h2>
             <p className="text-neutral-content leading-relaxed">
@@ -105,7 +105,7 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-[13px] mb-2 tracking-[0.03em]">
+            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
               Game of Synth — the Audio Layer
             </h2>
             <p className="text-neutral-content leading-relaxed mb-2">
@@ -131,7 +131,7 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <a
-            className="text-primary text-[13px] no-underline hover:underline mt-1 inline-block"
+            className="text-primary text-sm no-underline hover:underline mt-1 inline-block"
             href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life"
             target="_blank"
             rel="noopener noreferrer"

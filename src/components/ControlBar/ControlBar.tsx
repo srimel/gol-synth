@@ -1,5 +1,3 @@
-import { Tooltip } from '../Tooltip/Tooltip';
-
 interface Props {
   running: boolean;
   muted: boolean;
@@ -106,35 +104,27 @@ export function ControlBar({
   return (
     <>
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
-      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-100/90 border border-primary/20 rounded-[10px] px-[18px] py-2.5 backdrop-blur-[10px] text-neutral-content font-mono text-[13px] select-none z-[100]">
-        <ul className="menu menu-horizontal p-0 gap-1">
-          <li>
-            <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">
-              <button className={`${btnBase} text-base min-w-[38px]`} onClick={onToggleRunning}>
-                {running ? '⏸' : '▶'}
-              </button>
-            </Tooltip>
+      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-100/90 border border-primary/20 rounded-box backdrop-blur-[10px] text-neutral-content font-mono select-none z-[100]">
+        <ul className="menu menu-horizontal">
+          <li className="tooltip tooltip-top font-mono" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
+            <button className={`${btnBase} text-base min-w-[38px]`} onClick={onToggleRunning}>
+              {running ? '⏸' : '▶'}
+            </button>
           </li>
-          <li>
-            <Tooltip label="Random" shortcut="R">
-              <button className={btnBase} onClick={onSeed}>
-                Random
-              </button>
-            </Tooltip>
+          <li className="tooltip tooltip-top font-mono" data-tip="Random [R]">
+            <button className={btnBase} onClick={onSeed}>
+              Random
+            </button>
           </li>
-          <li>
-            <Tooltip label="Clear" shortcut="C">
-              <button className={btnBase} onClick={onClear}>
-                Clear
-              </button>
-            </Tooltip>
+          <li className="tooltip tooltip-top font-mono" data-tip="Clear [C]">
+            <button className={btnBase} onClick={onClear}>
+              Clear
+            </button>
           </li>
-          <li>
-            <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
-              <button className={muted ? btnMuted : btnBase} onClick={onMuteToggle}>
-                {muted ? '🔇' : '🔊'}
-              </button>
-            </Tooltip>
+          <li className="tooltip tooltip-top font-mono" data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}>
+            <button className={muted ? btnMuted : btnBase} onClick={onMuteToggle}>
+              {muted ? '🔇' : '🔊'}
+            </button>
           </li>
         </ul>
       </div>

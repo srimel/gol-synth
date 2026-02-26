@@ -26,9 +26,9 @@ export function ShortcutLegend({ onClose }: Props) {
 
   return (
     <dialog open className="modal z-[300]">
-      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px] min-w-[280px]">
+      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px]">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-primary text-[14px] font-bold">Keyboard Shortcuts</h3>
+          <h3 className="text-primary text-sm font-bold">Keyboard Shortcuts</h3>
           <button
             className="btn btn-ghost btn-sm btn-circle text-neutral-content hover:text-base-content"
             onClick={onClose}
@@ -39,13 +39,13 @@ export function ShortcutLegend({ onClose }: Props) {
         <table className="w-full border-collapse">
           <tbody>
             {SHORTCUTS.map(({ key, label }) => (
-              <tr key={key} className="[&:not(:first-child)>td]:pt-2.5">
+              <tr key={key} className="[&:not(:first-child)>td]:pt-2">
                 <td>
-                  <kbd className="kbd kbd-sm bg-primary/[0.08] border-primary/30 text-primary font-mono">
+                  <kbd className="kbd kbd-sm text-primary font-mono">
                     {key}
                   </kbd>
                 </td>
-                <td className="pl-4 text-neutral-content text-[13px]">{label}</td>
+                <td className="pl-4 text-neutral-content text-sm">{label}</td>
               </tr>
             ))}
           </tbody>
