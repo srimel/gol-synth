@@ -104,7 +104,10 @@ export function ControlBar({
       <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-200 rounded-box select-none z-[100]">
         <ul className="menu menu-horizontal">
           <li className="tooltip tooltip-top" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
-            <button className="btn btn-sm btn-primary" onClick={onToggleRunning}>
+            <button
+              className={running ? 'btn btn-sm btn-warning' : 'btn btn-sm btn-primary'}
+              onClick={onToggleRunning}
+            >
               {running ? <PauseIcon /> : <PlayIcon />}
             </button>
           </li>
