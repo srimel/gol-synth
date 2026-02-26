@@ -7,8 +7,8 @@ interface Props {
 
 export function Sidebar({ speed, onSpeedChange, volume, onVolumeChange }: Props) {
   return (
-    <div className="drawer-side top-16 z-[200] pointer-events-none">
-      <div className="bg-base-200 min-h-full w-72 p-6 flex flex-col gap-6 pointer-events-auto">
+    <div className="drawer-side top-16 bottom-28 md:bottom-0 z-[200] pointer-events-none">
+      <div className="bg-base-200 h-full w-72 p-6 flex flex-col gap-6 pointer-events-auto overflow-y-auto">
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center">
             <span className="font-semibold">Speed</span>
