@@ -14,24 +14,20 @@ export function AboutModal({ onClose }: Props) {
   }, [onClose]);
 
   return (
-    <dialog open className="modal z-[300] p-4">
-      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px] w-full max-w-[560px] max-h-[80vh] flex flex-col rounded-box">
-        <div className="flex items-center justify-between mb-4 text-primary text-sm border-b border-primary/[0.12] pb-4 shrink-0">
-          <span>About Game of Synth</span>
-          <button
-            className="btn btn-ghost btn-sm btn-circle text-neutral-content hover:text-base-content"
-            onClick={onClose}
-          >
-            ✕
-          </button>
-        </div>
+    <dialog open className="modal z-[300]">
+      <div className="modal-box">
+        <button
+          className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          onClick={onClose}
+        >
+          ✕
+        </button>
+        <h3 className="text-lg font-bold mb-4">About Game of Synth</h3>
 
-        <div className="overflow-y-auto flex flex-col gap-5 text-sm">
+        <div className="flex flex-col gap-4 overflow-y-auto">
           <section>
-            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
-              What is Conway&apos;s Game of Life?
-            </h2>
-            <p className="text-neutral-content leading-relaxed mb-2">
+            <h4 className="font-semibold mb-1">What is Conway&apos;s Game of Life?</h4>
+            <p className="text-base-content/70 leading-relaxed">
               Conway&apos;s Game of Life is a zero-player cellular automaton devised by
               mathematician John Conway in 1970. It takes place on an infinite grid of square cells,
               each of which is either alive or dead. From an initial configuration, the grid evolves
@@ -40,11 +36,11 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">The Rules</h2>
-            <p className="text-neutral-content leading-relaxed mb-2">
+            <h4 className="font-semibold mb-1">The Rules</h4>
+            <p className="text-base-content/70 leading-relaxed mb-2">
               Every generation, each cell is updated simultaneously according to four rules:
             </p>
-            <ul className="text-neutral-content leading-relaxed flex flex-col gap-1 pl-[18px] list-disc mb-2">
+            <ul className="list-disc list-inside text-base-content/70 leading-relaxed flex flex-col gap-1">
               <li>
                 <strong className="text-base-content">Underpopulation</strong> — a live cell with
                 fewer than 2 live neighbors dies.
@@ -62,29 +58,24 @@ export function AboutModal({ onClose }: Props) {
                 exactly 3 live neighbors becomes alive.
               </li>
             </ul>
-            <p className="text-neutral-content leading-relaxed">
-              That&apos;s it. Everything else emerges from these four rules.
-            </p>
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
-              Complexity &amp; Computation
-            </h2>
-            <p className="text-neutral-content leading-relaxed mb-2">
+            <h4 className="font-semibold mb-1">Complexity &amp; Computation</h4>
+            <p className="text-base-content/70 leading-relaxed mb-2">
               The Game of Life is Turing complete: any computation a computer can perform can, in
               principle, be encoded as a starting grid configuration. This was demonstrated by
               constructing logic gates and memory out of gliders and other patterns, eventually
               assembling a working universal computer within the grid itself.
             </p>
-            <p className="text-neutral-content leading-relaxed mb-2">
+            <p className="text-base-content/70 leading-relaxed mb-2">
               Stephen Wolfram&apos;s classification of cellular automata places the Game of Life in{' '}
               <strong className="text-base-content">Class IV</strong> — systems that sit at the
               boundary between order and chaos, producing localized structures that interact in
               complex, long-lasting ways. This &ldquo;edge of chaos&rdquo; is where non-trivial
               computation tends to emerge.
             </p>
-            <p className="text-neutral-content leading-relaxed">
+            <p className="text-base-content/70 leading-relaxed">
               A direct consequence of Turing completeness is undecidability: there is no general
               algorithm that can determine, from an arbitrary starting configuration, whether a
               population will eventually die out, stabilize, or grow forever. The question is
@@ -93,10 +84,8 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
-              Why It Matters
-            </h2>
-            <p className="text-neutral-content leading-relaxed">
+            <h4 className="font-semibold mb-1">Why It Matters</h4>
+            <p className="text-base-content/70 leading-relaxed">
               The Game of Life has influenced ideas in artificial life, philosophy of mind, and the
               study of complex systems — the notion that rich, seemingly purposeful behavior can
               arise from the blind application of a handful of local rules. Conway himself was
@@ -105,15 +94,13 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <section>
-            <h2 className="text-primary font-bold text-sm mb-2 tracking-[0.03em]">
-              Game of Synth — the Audio Layer
-            </h2>
-            <p className="text-neutral-content leading-relaxed mb-2">
+            <h4 className="font-semibold mb-1">Game of Synth — the Audio Layer</h4>
+            <p className="text-base-content/70 leading-relaxed mb-2">
               This app adds a synthesizer to the automaton. Each generation, cells that are born or
               that die trigger a brief FM synthesis voice. Where a cell lives on the grid determines
               what it sounds like:
             </p>
-            <ul className="text-neutral-content leading-relaxed flex flex-col gap-1 pl-[18px] list-disc mb-2">
+            <ul className="list-disc list-inside text-base-content/70 leading-relaxed flex flex-col gap-1">
               <li>
                 <strong className="text-base-content">Column → pitch</strong> — left edge maps to
                 MIDI 36 (C2, ~65 Hz), right edge to MIDI 84 (C6, ~1047 Hz).
@@ -123,7 +110,7 @@ export function AboutModal({ onClose }: Props) {
                 is dark and muted (~300 Hz), bottom is bright and open (~9000 Hz).
               </li>
             </ul>
-            <p className="text-neutral-content leading-relaxed">
+            <p className="text-base-content/70 leading-relaxed mt-2">
               Birth voices sweep upward in pitch and use a bright, metallic timbre. Death voices
               sweep downward and are filtered darker. Up to 8 simultaneous voices are mixed each
               tick and run through a limiter to keep the output clean.
@@ -131,7 +118,7 @@ export function AboutModal({ onClose }: Props) {
           </section>
 
           <a
-            className="text-primary text-sm no-underline hover:underline mt-1 inline-block"
+            className="link link-primary"
             href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life"
             target="_blank"
             rel="noopener noreferrer"

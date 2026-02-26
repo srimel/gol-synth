@@ -98,37 +98,31 @@ export function ControlBar({
   onClear,
   onMuteToggle,
 }: Props) {
-  const btnBase = 'btn btn-sm btn-outline btn-primary font-mono';
-  const btnMuted = 'btn btn-sm btn-outline btn-error font-mono';
-
   return (
     <>
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
-      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-100/90 border border-primary/20 rounded-box backdrop-blur-[10px] text-neutral-content font-mono select-none z-[100]">
+      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-200 rounded-box select-none z-[100]">
         <ul className="menu menu-horizontal">
-          <li
-            className="tooltip tooltip-top font-mono"
-            data-tip={`${running ? 'Pause' : 'Play'} [Space]`}
-          >
-            <button className={`${btnBase} text-base min-w-[38px]`} onClick={onToggleRunning}>
+          <li className="tooltip tooltip-top" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
+            <button className="btn btn-sm btn-primary" onClick={onToggleRunning}>
               {running ? '⏸' : '▶'}
             </button>
           </li>
-          <li className="tooltip tooltip-top font-mono" data-tip="Random [R]">
-            <button className={btnBase} onClick={onSeed}>
+          <li className="tooltip tooltip-top" data-tip="Random [R]">
+            <button className="btn btn-sm btn-ghost" onClick={onSeed}>
               Random
             </button>
           </li>
-          <li className="tooltip tooltip-top font-mono" data-tip="Clear [C]">
-            <button className={btnBase} onClick={onClear}>
+          <li className="tooltip tooltip-top" data-tip="Clear [C]">
+            <button className="btn btn-sm btn-ghost" onClick={onClear}>
               Clear
             </button>
           </li>
-          <li
-            className="tooltip tooltip-top font-mono"
-            data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}
-          >
-            <button className={muted ? btnMuted : btnBase} onClick={onMuteToggle}>
+          <li className="tooltip tooltip-top" data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}>
+            <button
+              className={muted ? 'btn btn-sm btn-error' : 'btn btn-sm btn-ghost'}
+              onClick={onMuteToggle}
+            >
               {muted ? '🔇' : '🔊'}
             </button>
           </li>
@@ -136,7 +130,7 @@ export function ControlBar({
       </div>
 
       {/* ── Mobile (<md): DaisyUI dock ── */}
-      <div className="dock md:hidden border-t border-primary/20 z-[100]">
+      <div className="dock md:hidden z-[100]">
         <button className={running ? 'dock-active' : undefined} onClick={onToggleRunning}>
           {running ? <PauseIcon /> : <PlayIcon />}
           <span className="dock-label">{running ? 'Pause' : 'Play'}</span>

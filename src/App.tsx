@@ -153,7 +153,7 @@ export default function App() {
         onPrepend={handlePrepend}
         running={running}
       />
-      <span className="fixed top-4 left-4 text-base-content font-mono text-[13px] pointer-events-none select-none z-[100]">
+      <span className="fixed top-4 left-4 text-base-content text-xs pointer-events-none select-none z-[100]">
         Gen: {generation}
       </span>
       <ControlBar
@@ -165,7 +165,7 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
       />
       <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => {}} />
-      <span className="fixed bottom-1.5 left-1/2 -translate-x-1/2 text-base-content/40 font-mono text-[11px] pointer-events-none select-none whitespace-nowrap z-[100]">
+      <span className="fixed bottom-2 left-1/2 -translate-x-1/2 text-base-content/50 text-xs pointer-events-none select-none whitespace-nowrap z-[100]">
         Press ? for keyboard shortcuts
       </span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
