@@ -8,9 +8,9 @@ interface Props {
 
 export function Sidebar({ speed, onSpeedChange, volume, onVolumeChange, onClose }: Props) {
   return (
-    <div className="drawer-side z-[200]">
+    <div className="drawer-side top-16 z-[200]">
       <label aria-label="close sidebar" className="drawer-overlay" onClick={onClose} />
-      <div className="bg-base-200 min-h-full w-72 p-6 flex flex-col gap-6 pt-20">
+      <div className="bg-base-200 min-h-full w-72 p-6 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center">
             <span className="font-semibold">Speed</span>
