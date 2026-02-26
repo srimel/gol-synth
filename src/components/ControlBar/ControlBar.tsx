@@ -101,7 +101,7 @@ export function ControlBar({
   return (
     <>
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
-      <div className="hidden md:flex fixed bottom-10 left-1/2 -translate-x-1/2 bg-base-200 rounded-box select-none z-[100]">
+      <div className="hidden md:flex fixed bottom-10 left-1/2 -translate-x-1/2 bg-base-content/10 rounded-box select-none z-[100]">
         <ul className="menu menu-horizontal">
           <li className="tooltip tooltip-top" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
             <button
