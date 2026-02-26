@@ -56,7 +56,7 @@ export default function App() {
   const [showGrid, setShowGrid] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 768);
 
   const gridCols = grid[0]?.length ?? 0;
   const gridRows = grid.length;
