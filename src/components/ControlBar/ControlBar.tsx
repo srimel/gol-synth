@@ -1,5 +1,3 @@
-import { Tooltip } from '../Tooltip/Tooltip';
-
 interface Props {
   running: boolean;
   muted: boolean;
@@ -100,47 +98,48 @@ export function ControlBar({
   onClear,
   onMuteToggle,
 }: Props) {
-  const btnBase = 'btn btn-sm btn-outline btn-primary font-mono';
-  const btnMuted = 'btn btn-sm btn-outline btn-error font-mono';
-
   return (
     <>
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
-      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-[rgba(8,8,8,0.88)] border border-primary/20 rounded-[10px] px-[18px] py-2.5 backdrop-blur-[10px] text-neutral-content font-mono text-[13px] select-none z-[100]">
-        <ul className="menu menu-horizontal p-0 gap-1">
-          <li>
-            <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">
-              <button className={`${btnBase} text-base min-w-[38px]`} onClick={onToggleRunning}>
-                {running ? '⏸' : '▶'}
-              </button>
-            </Tooltip>
+      <div
+        className="hidden md:flex fixed bottom-10 left-1/2 -translate-x-1/2 rounded-box select-none z-[100]"
+        style={{
+          backgroundColor:
+            'color-mix(in oklab, var(--color-base-content) 8%, var(--color-base-100))',
+        }}
+      >
+        <ul className="menu menu-horizontal">
+          <li className="tooltip tooltip-top" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
+            <button
+              className={running ? 'btn btn-soft btn-warning' : 'btn btn-soft btn-primary'}
+              onClick={onToggleRunning}
+            >
+              {running ? <PauseIcon /> : <PlayIcon />}
+            </button>
           </li>
-          <li>
-            <Tooltip label="Random" shortcut="R">
-              <button className={btnBase} onClick={onSeed}>
-                Random
-              </button>
-            </Tooltip>
+          <li className="tooltip tooltip-top" data-tip="Random [R]">
+            <button className="btn btn-soft" onClick={onSeed}>
+              Random
+            </button>
           </li>
-          <li>
-            <Tooltip label="Clear" shortcut="C">
-              <button className={btnBase} onClick={onClear}>
-                Clear
-              </button>
-            </Tooltip>
+          <li className="tooltip tooltip-top" data-tip="Clear [C]">
+            <button className="btn btn-soft" onClick={onClear}>
+              Clear
+            </button>
           </li>
-          <li>
-            <Tooltip label={muted ? 'Unmute' : 'Mute'} shortcut="M">
-              <button className={muted ? btnMuted : btnBase} onClick={onMuteToggle}>
-                {muted ? '🔇' : '🔊'}
-              </button>
-            </Tooltip>
+          <li className="tooltip tooltip-top" data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}>
+            <button
+              className={muted ? 'btn btn-soft btn-error' : 'btn btn-soft'}
+              onClick={onMuteToggle}
+            >
+              {muted ? '🔇' : '🔊'}
+            </button>
           </li>
         </ul>
       </div>
 
       {/* ── Mobile (<md): DaisyUI dock ── */}
-      <div className="dock md:hidden border-t border-primary/20 z-[100]">
+      <div className="dock dock-xl md:hidden z-[100]">
         <button className={running ? 'dock-active' : undefined} onClick={onToggleRunning}>
           {running ? <PauseIcon /> : <PlayIcon />}
           <span className="dock-label">{running ? 'Pause' : 'Play'}</span>

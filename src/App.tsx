@@ -142,7 +142,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#0a0a0a]">
+    <div className="relative w-screen h-screen overflow-hidden bg-base-100">
       <GameCanvas
         grid={grid}
         onCellToggle={toggleCell}
@@ -153,7 +153,7 @@ export default function App() {
         onPrepend={handlePrepend}
         running={running}
       />
-      <span className="fixed top-4 left-4 text-white font-mono text-[13px] pointer-events-none select-none z-[100]">
+      <span className="fixed top-4 left-4 text-base-content text-xs pointer-events-none select-none z-[100]">
         Gen: {generation}
       </span>
       <ControlBar
@@ -165,7 +165,7 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
       />
       <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => {}} />
-      <span className="fixed bottom-1.5 left-1/2 -translate-x-1/2 text-white/35 font-mono text-[11px] pointer-events-none select-none whitespace-nowrap z-[100]">
+      <span className="hidden md:block fixed bottom-3 left-1/2 -translate-x-1/2 text-base-content/50 text-sm pointer-events-none select-none whitespace-nowrap z-[100]">
         Press ? for keyboard shortcuts
       </span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}
