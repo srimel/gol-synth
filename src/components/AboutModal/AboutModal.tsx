@@ -14,8 +14,8 @@ export function AboutModal({ onClose }: Props) {
   }, [onClose]);
 
   return (
-    <dialog open className="modal z-[300]">
-      <div className="modal-box">
+    <dialog open className="modal z-[300] pt-16 pb-20 md:pb-6">
+      <div className="modal-box max-h-full overflow-y-auto">
         <button
           className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
           onClick={onClose}
@@ -24,7 +24,7 @@ export function AboutModal({ onClose }: Props) {
         </button>
         <h3 className="text-lg font-bold mb-4">About Game of Synth</h3>
 
-        <div className="flex flex-col gap-4 overflow-y-auto">
+        <div className="flex flex-col gap-4">
           <section>
             <h4 className="font-semibold mb-1">What is Conway&apos;s Game of Life?</h4>
             <p className="text-base-content/70 leading-relaxed">
