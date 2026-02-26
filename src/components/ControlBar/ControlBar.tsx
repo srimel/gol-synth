@@ -130,7 +130,7 @@ export function ControlBar({
       </div>
 
       {/* ── Mobile (<md): DaisyUI dock ── */}
-      <div className="dock md:hidden z-[100]">
+      <div className="dock dock-lg md:hidden z-[100]">
         <button className={running ? 'dock-active' : undefined} onClick={onToggleRunning}>
           {running ? <PauseIcon /> : <PlayIcon />}
           <span className="dock-label">{running ? 'Pause' : 'Play'}</span>
