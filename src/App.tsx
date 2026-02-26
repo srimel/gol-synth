@@ -165,7 +165,7 @@ export default function App() {
         onMuteToggle={handleMuteToggle}
       />
       <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => {}} />
-      <span className="hidden md:block fixed bottom-2 left-1/2 -translate-x-1/2 text-base-content/50 text-xs pointer-events-none select-none whitespace-nowrap z-[100]">
+      <span className="hidden md:block fixed bottom-3 left-1/2 -translate-x-1/2 text-base-content/50 text-sm pointer-events-none select-none whitespace-nowrap z-[100]">
         Press ? for keyboard shortcuts
       </span>
       {showLegend && <ShortcutLegend onClose={() => setShowLegend(false)} />}

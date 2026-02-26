@@ -101,31 +101,28 @@ export function ControlBar({
   return (
     <>
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
-      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-200 rounded-box select-none z-[100]">
+      <div className="hidden md:flex fixed bottom-10 left-1/2 -translate-x-1/2 bg-base-200 rounded-box select-none z-[100]">
         <ul className="menu menu-horizontal">
           <li className="tooltip tooltip-top" data-tip={`${running ? 'Pause' : 'Play'} [Space]`}>
             <button
-              className={running ? 'btn btn-sm btn-warning' : 'btn btn-sm btn-primary'}
+              className={running ? 'btn btn-warning' : 'btn btn-primary'}
               onClick={onToggleRunning}
             >
               {running ? <PauseIcon /> : <PlayIcon />}
             </button>
           </li>
           <li className="tooltip tooltip-top" data-tip="Random [R]">
-            <button className="btn btn-sm btn-ghost" onClick={onSeed}>
+            <button className="btn btn-ghost" onClick={onSeed}>
               Random
             </button>
           </li>
           <li className="tooltip tooltip-top" data-tip="Clear [C]">
-            <button className="btn btn-sm btn-ghost" onClick={onClear}>
+            <button className="btn btn-ghost" onClick={onClear}>
               Clear
             </button>
           </li>
           <li className="tooltip tooltip-top" data-tip={`${muted ? 'Unmute' : 'Mute'} [M]`}>
-            <button
-              className={muted ? 'btn btn-sm btn-error' : 'btn btn-sm btn-ghost'}
-              onClick={onMuteToggle}
-            >
+            <button className={muted ? 'btn btn-error' : 'btn btn-ghost'} onClick={onMuteToggle}>
               {muted ? '🔇' : '🔊'}
             </button>
           </li>
