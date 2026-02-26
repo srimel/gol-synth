@@ -26,7 +26,7 @@ export function ShortcutLegend({ onClose }: Props) {
 
   return (
     <dialog open className="modal z-[300]">
-      <div className="modal-box font-mono bg-[rgba(8,8,8,0.96)] border border-primary/30 backdrop-blur-[12px] min-w-[280px]">
+      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px] min-w-[280px]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-primary text-[14px] font-bold">Keyboard Shortcuts</h3>
           <button

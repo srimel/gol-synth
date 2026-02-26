@@ -106,7 +106,7 @@ export function ControlBar({
   return (
     <>
       {/* ── Desktop (md+): floating horizontal menu pill ── */}
-      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-[rgba(8,8,8,0.88)] border border-primary/20 rounded-[10px] px-[18px] py-2.5 backdrop-blur-[10px] text-neutral-content font-mono text-[13px] select-none z-[100]">
+      <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 bg-base-100/90 border border-primary/20 rounded-[10px] px-[18px] py-2.5 backdrop-blur-[10px] text-neutral-content font-mono text-[13px] select-none z-[100]">
         <ul className="menu menu-horizontal p-0 gap-1">
           <li>
             <Tooltip label={running ? 'Pause' : 'Play'} shortcut="Space">

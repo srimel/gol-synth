@@ -15,11 +15,11 @@ export function AboutModal({ onClose }: Props) {
 
   return (
     <dialog open className="modal z-[300] p-4">
-      <div className="modal-box font-mono bg-[rgba(8,8,8,0.96)] border border-primary/30 backdrop-blur-[12px] w-full max-w-[560px] max-h-[80vh] flex flex-col p-0 rounded-[10px]">
+      <div className="modal-box font-mono bg-base-100/95 border border-primary/30 backdrop-blur-[12px] w-full max-w-[560px] max-h-[80vh] flex flex-col p-0 rounded-[10px]">
         <div className="flex items-center justify-between px-6 pt-5 pb-4 text-primary text-[14px] border-b border-primary/[0.12] shrink-0">
           <span>About Game of Synth</span>
           <button
-            className="btn btn-ghost btn-sm btn-circle text-[#666] hover:text-base-content"
+            className="btn btn-ghost btn-sm btn-circle text-neutral-content hover:text-base-content"
             onClick={onClose}
           >
             ✕
