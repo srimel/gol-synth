@@ -188,7 +188,7 @@ export default function App() {
           onClear={handleClear}
           onMuteToggle={handleMuteToggle}
         />
-        <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => setDrawerOpen(true)} />
+        <Header onAbout={() => setShowAbout(true)} onMenuOpen={() => setDrawerOpen((o) => !o)} />
         <span className="hidden md:block fixed bottom-3 left-1/2 -translate-x-1/2 text-base-content/50 text-sm pointer-events-none select-none whitespace-nowrap z-[100]">
           Press ? for keyboard shortcuts
         </span>
@@ -200,7 +200,6 @@ export default function App() {
         onSpeedChange={setSpeed}
         volume={volume}
         onVolumeChange={handleVolumeChange}
-        onClose={() => setDrawerOpen(false)}
       />
     </div>
   );

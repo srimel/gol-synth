@@ -3,13 +3,11 @@ interface Props {
   onSpeedChange: (speed: number) => void;
   volume: number;
   onVolumeChange: (volume: number) => void;
-  onClose: () => void;
 }
 
-export function Sidebar({ speed, onSpeedChange, volume, onVolumeChange, onClose }: Props) {
+export function Sidebar({ speed, onSpeedChange, volume, onVolumeChange }: Props) {
   return (
     <div className="drawer-side top-16 z-[200]">
-      <label aria-label="close sidebar" className="drawer-overlay" onClick={onClose} />
       <div className="bg-base-200 min-h-full w-72 p-6 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center">
