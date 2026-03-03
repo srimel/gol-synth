@@ -3,11 +3,18 @@ interface Props {
   onSpeedChange: (speed: number) => void;
   volume: number;
   onVolumeChange: (volume: number) => void;
+  onClose: () => void;
 }
 
-export function Sidebar({ speed, onSpeedChange, volume, onVolumeChange }: Props) {
+export function Sidebar({ speed, onSpeedChange, volume, onVolumeChange, onClose }: Props) {
   return (
     <div className="drawer-side top-16 z-[200] pointer-events-none">
+      <label
+        className="drawer-overlay md:hidden pointer-events-auto"
+        htmlFor="app-drawer"
+        onClick={onClose}
+        onTouchStart={onClose}
+      />
       <div className="bg-base-200 w-72 p-6 flex flex-col gap-6 pointer-events-auto overflow-y-auto h-[calc(100dvh-4rem-5rem)] md:h-[calc(100dvh-4rem)]">
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center">
