@@ -27,7 +27,10 @@ export function AboutModal({ onClose }: Props) {
       }}
     >
       <div ref={boxRef} className="modal-box max-w-4xl max-h-[calc(100dvh-14rem)] overflow-y-auto">
-        <button className="btn btn-circle btn-ghost absolute right-2 top-2" onClick={onClose}>
+        <button
+          className="btn btn-lg md:btn-md btn-circle btn-ghost absolute right-2 top-2"
+          onClick={onClose}
+        >
           ✕
         </button>
         <h3 className="text-lg font-bold mb-4">About Game of Synth</h3>
