@@ -11,3 +11,9 @@
 body {
   overflow: hidden;
 }
+
+/* Larger mobile dock — beyond dock-xl's 5rem cap */
+.dock-mobile-lg {
+  height: calc(6rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
