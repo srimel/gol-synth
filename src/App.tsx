@@ -200,6 +200,7 @@ export default function App() {
         onSpeedChange={setSpeed}
         volume={volume}
         onVolumeChange={handleVolumeChange}
+        onClose={() => setDrawerOpen(false)}
       />
     </div>
   );
