@@ -7,12 +7,12 @@ interface Props {
   onMuteToggle: () => void;
 }
 
-const PlayIcon = () => (
+const PlayIcon = ({ className = 'size-[1.2em]' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="size-[1.2em]"
+    className={className}
   >
     <path
       fillRule="evenodd"
@@ -22,12 +22,12 @@ const PlayIcon = () => (
   </svg>
 );
 
-const PauseIcon = () => (
+const PauseIcon = ({ className = 'size-[1.2em]' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="size-[1.2em]"
+    className={className}
   >
     <path
       fillRule="evenodd"
@@ -37,12 +37,12 @@ const PauseIcon = () => (
   </svg>
 );
 
-const ShuffleIcon = () => (
+const ShuffleIcon = ({ className = 'size-[1.2em]' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="size-[1.2em]"
+    className={className}
   >
     <path
       fillRule="evenodd"
@@ -52,12 +52,12 @@ const ShuffleIcon = () => (
   </svg>
 );
 
-const TrashIcon = () => (
+const TrashIcon = ({ className = 'size-[1.2em]' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="size-[1.2em]"
+    className={className}
   >
     <path
       fillRule="evenodd"
@@ -67,24 +67,24 @@ const TrashIcon = () => (
   </svg>
 );
 
-const SpeakerOnIcon = () => (
+const SpeakerOnIcon = ({ className = 'size-[1.2em]' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="size-[1.2em]"
+    className={className}
   >
     <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06z" />
     <path d="M15.932 7.757a.75.75 0 0 1 1.061 0 6 6 0 0 1 0 8.486.75.75 0 0 1-1.06-1.061 4.5 4.5 0 0 0 0-6.364.75.75 0 0 1 0-1.06z" />
   </svg>
 );
 
-const SpeakerOffIcon = () => (
+const SpeakerOffIcon = ({ className = 'size-[1.2em]' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="size-[1.2em]"
+    className={className}
   >
     <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM17.78 9.22a.75.75 0 1 0-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L20.56 12l1.72-1.72a.75.75 0 1 0-1.06-1.06l-1.72 1.72-1.72-1.72z" />
   </svg>
@@ -139,21 +139,21 @@ export function ControlBar({
       </div>
 
       {/* ── Mobile (<md): DaisyUI dock ── */}
-      <div className="dock dock-xl md:hidden z-[100]">
+      <div className="dock dock-xl dock-mobile-lg md:hidden z-[100]">
         <button className={running ? 'dock-active' : undefined} onClick={onToggleRunning}>
-          {running ? <PauseIcon /> : <PlayIcon />}
+          {running ? <PauseIcon className="size-7" /> : <PlayIcon className="size-7" />}
           <span className="dock-label">{running ? 'Pause' : 'Play'}</span>
         </button>
         <button onClick={onSeed}>
-          <ShuffleIcon />
+          <ShuffleIcon className="size-7" />
           <span className="dock-label">Random</span>
         </button>
         <button onClick={onClear}>
-          <TrashIcon />
+          <TrashIcon className="size-7" />
           <span className="dock-label">Clear</span>
         </button>
         <button className={muted ? 'dock-active' : undefined} onClick={onMuteToggle}>
-          {muted ? <SpeakerOffIcon /> : <SpeakerOnIcon />}
+          {muted ? <SpeakerOffIcon className="size-7" /> : <SpeakerOnIcon className="size-7" />}
           <span className="dock-label">{muted ? 'Unmute' : 'Mute'}</span>
         </button>
       </div>
