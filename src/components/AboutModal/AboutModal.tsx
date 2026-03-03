@@ -124,7 +124,15 @@ export function AboutModal({ onClose }: Props) {
           </a>
         </div>
       </div>
-      <form method="dialog" className="modal-backdrop" onClick={onClose}>
+      <form
+        method="dialog"
+        className="modal-backdrop"
+        onClick={onClose}
+        onTouchStart={(e) => {
+          e.preventDefault();
+          onClose();
+        }}
+      >
         <button>close</button>
       </form>
     </dialog>
