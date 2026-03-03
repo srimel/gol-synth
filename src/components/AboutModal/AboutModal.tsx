@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface Props {
   onClose: () => void;
 }
 
 export function AboutModal({ onClose }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -14,8 +16,17 @@ export function AboutModal({ onClose }: Props) {
   }, [onClose]);
 
   return (
-    <dialog open className="modal z-[300] pt-20 pb-36">
-      <div className="modal-box max-w-4xl max-h-[calc(100dvh-14rem)] overflow-y-auto">
+    <dialog
+      open
+      className="modal z-[300] pt-20 pb-36"
+      onTouchStart={(e) => {
+        if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+    >
+      <div ref={boxRef} className="modal-box max-w-4xl max-h-[calc(100dvh-14rem)] overflow-y-auto">
         <button className="btn btn-circle btn-ghost absolute right-2 top-2" onClick={onClose}>
           ✕
         </button>
@@ -124,15 +135,7 @@ export function AboutModal({ onClose }: Props) {
           </a>
         </div>
       </div>
-      <form
-        method="dialog"
-        className="modal-backdrop"
-        onClick={onClose}
-        onTouchStart={(e) => {
-          e.preventDefault();
-          onClose();
-        }}
-      >
+      <form method="dialog" className="modal-backdrop" onClick={onClose}>
         <button>close</button>
       </form>
     </dialog>
