@@ -197,9 +197,11 @@ export default function App() {
       </div>
       <Sidebar
         speed={speed}
-        onSpeedChange={setSpeed}
         volume={volume}
+        muted={muted}
+        onSpeedChange={setSpeed}
         onVolumeChange={handleVolumeChange}
+        onMuteToggle={handleMuteToggle}
         onClose={() => setDrawerOpen(false)}
       />
     </div>
